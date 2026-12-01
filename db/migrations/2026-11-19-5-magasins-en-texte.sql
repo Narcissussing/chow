@@ -4,7 +4,7 @@ CREATE TEMP TABLE avant_texte ON COMMIT DROP AS
 SELECT COALESCE(sum(cardinality(magasins)), 0) AS choix FROM chow.aliments;
 
 -- La vue lit la colonne : retirée ici, recréée au démarrage depuis db/vues.sql.
-DROP VIEW chow.v_magasins_habituels;
+DROP VIEW IF EXISTS chow.v_magasins_habituels;
 
 ALTER TABLE chow.aliments DROP CONSTRAINT aliments_magasins_check;
 ALTER TABLE chow.aliments ALTER COLUMN magasins DROP DEFAULT;

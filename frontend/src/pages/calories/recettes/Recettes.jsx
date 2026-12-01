@@ -13,7 +13,7 @@ const ICONES_TRI = {
 };
 
 function trier(recettes, { critere, direction }) {
-  return [...recettes].sort((a, b) => {
+  return recettes.toSorted((a, b) => {
     if (critere === "nom") {
       const [na, nb] = [a.nom.toLowerCase(), b.nom.toLowerCase()];
       return direction === "asc" ? na.localeCompare(nb) : nb.localeCompare(na);

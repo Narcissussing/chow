@@ -18,7 +18,7 @@ const OPTIONS_TRI = [
 
 function trier(aliments, critere) {
   const [cle, direction] = critere.split("-");
-  return [...aliments].sort((a, b) => {
+  return aliments.toSorted((a, b) => {
     if (cle === "nom") {
       const [na, nb] = [a.nom.toLowerCase(), b.nom.toLowerCase()];
       return direction === "asc" ? na.localeCompare(nb) : nb.localeCompare(na);

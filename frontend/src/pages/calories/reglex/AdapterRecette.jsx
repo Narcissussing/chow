@@ -124,7 +124,7 @@ export default function AdapterRecette({ ref, actif, recettes, aliments, onAjout
   const demande = useRef(0);
 
   const parId = new Map(aliments.map((a) => [String(a.id), a]));
-  const alimentsTries = [...aliments].sort((a, b) => a.nom.localeCompare(b.nom));
+  const alimentsTries = aliments.toSorted((a, b) => a.nom.localeCompare(b.nom));
   const modifie = Math.abs(facteur - 1) > 0.001;
   const pretes = lignes.filter((l) => l.alimentId && l.grammes > 0);
   const aCompleter = lignes.length - pretes.length;

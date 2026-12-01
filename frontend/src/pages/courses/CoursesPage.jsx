@@ -42,7 +42,7 @@ const DOUBLE_TAP_MS = 320;
 const mouvementReduit = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 function trier(items, cle) {
-  return [...items].sort((a, b) => cleTri(a, cle).localeCompare(cleTri(b, cle)));
+  return items.toSorted((a, b) => cleTri(a, cle).localeCompare(cleTri(b, cle)));
 }
 
 function inserer(items, nouvel, cle) {
@@ -205,7 +205,7 @@ function Courses({ donnees }) {
     const { nouveaux, retires } = fusionnerListe(itemsActuels.current, lignes, cle, locaux);
     setItems((liste) => fusionnerListe(liste, lignes, cle, locaux).items);
     if (nouveaux.length > 0) {
-      revelerNouveaux([...nouveaux].sort((a, b) => a.id - b.id));
+      revelerNouveaux(nouveaux.toSorted((a, b) => a.id - b.id));
     }
     if (retires.length > 0) {
       itemsActuels.current.filter((i) => retires.includes(i.id)).forEach((i) => i.photos.forEach(supprimerPhotoLocale));

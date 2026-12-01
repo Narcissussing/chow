@@ -59,7 +59,7 @@ function valeurQuantitePourTri(item) {
 }
 
 export function trierStock(items, critere) {
-  return [...items].sort((a, b) => {
+  return items.toSorted((a, b) => {
     const nomA = a.nom.toLowerCase();
     const nomB = b.nom.toLowerCase();
     if (critere === "alpha") return nomA.localeCompare(nomB);
