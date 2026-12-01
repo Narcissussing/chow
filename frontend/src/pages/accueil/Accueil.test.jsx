@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { rendreApp, simulerApi } from "../../testUtils.jsx";
-import { salutation } from "./Accueil.jsx";
+import { garderOrdre, salutation } from "./Accueil.jsx";
 
 test("salutation selon l'heure", () => {
   expect(salutation(8)).toBe("Bonjour");
@@ -93,4 +93,10 @@ test("badge caddie sur un aliment déjà dans les Courses, bulle au toucher", as
   expect(screen.getByRole("status")).toHaveTextContent("Déjà dans les Courses");
   fireEvent.pointerDown(document.body);
   await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
+});
+
+test("après une vérification, les lignes restantes gardent leur place et la nouvelle arrive en bas", () => {
+  const affiches = [{ id: 1 }, { id: 2 }, { id: 3 }].map((a) => ({ ...a, v: 0 }));
+  const frais = [{ id: 7, v: 1 }, { id: 3, v: 1 }, { id: 1, v: 1 }];
+  expect(garderOrdre(affiches.filter((a) => a.id !== 2), frais)).toEqual([{ id: 1, v: 1 }, { id: 3, v: 1 }, { id: 7, v: 1 }]);
 });

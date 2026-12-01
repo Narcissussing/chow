@@ -53,10 +53,29 @@ l’exécute et renseigne son résultat.
 Correction :
 -->
 
+### CHOW-143 — Accueil : la liste « Encore à la maison ? » change d'ordre après chaque réponse
+
+- **Niveau** : Mineure
+- **Statut** : Corrigé (BFV en attente)
+- **Fichiers concernés** : `index.js`, `frontend/src/pages/accueil/Accueil.jsx`
+- **Date de signalement** : 2026-12-02
+- **Date de correction** : 2026-12-02
+
+**Étapes de reproduction** :
+
+1. Accueil, bloc « Encore à la maison ? » avec plusieurs aliments.
+2. Répondre « Toujours là » ou « Fini » sur un aliment.
+
+**Résultat attendu** : l'aliment de dessous remonte à sa place, le nouvel arrivant se met en bas.
+
+**Résultat obtenu** : la liste se recharge et un autre aliment, pris au hasard, prend la place.
+
+**Correction** : le serveur départage les aliments vérifiés le même jour par leur id, l'ordre ne bouge plus d'une lecture à l'autre. Après rechargement, les lignes affichées gardent leur ordre et la nouvelle arrive en bas. Test ajouté. L'accueil est relu pendant la sortie : la ligne n'est retirée qu'une fois repliée (800 ms), et la suivante se déplie aussitôt au lieu d'apparaître plus tard d'un coup.
+
 ### CHOW-135 — Courses : la liste de recherche ne défile pas au doigt
 
 - **Niveau** : Majeure
-- **Statut** : Corrigé (BFV en attente)
+- **Statut** : Corrigé (BFV en attente) ; revu une fois le 2026-11-19 sur iPhone, revenu à la normale sans changement (cause intermittente ou page en cache)
 - **Fichiers concernés** : `frontend/src/pages/courses/PanneauAjout.css`, `frontend/src/hooks/useListeDansEcran.js`
 - **Date de signalement** : 2026-11-14
 - **Date de correction** : 2026-11-14

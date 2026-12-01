@@ -5,7 +5,7 @@ import { afficherToast } from "../../toast.js";
 import { OPTIONS_CL, classeNiveauCL, estQuantiteBasse } from "../../utils/stock.js";
 import { jeterAuxCourses } from "../../utils/animation.js";
 import "../stock/StockItem.css";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePageData } from "../../hooks/usePageData.js";
 import { useFermetureAnimee } from "../../hooks/useFermetureAnimee.js";
 import "./Accueil.css";
@@ -35,6 +35,9 @@ const ICONES = {
     </>
   ),
 };
+
+// Durée de la sortie d'une ligne dans Accueil.css (glissé puis repli), jusqu'à la dernière image.
+const DUREE_SORTIE = 800;
 
 const euros = (n) => Math.round(n).toLocaleString("fr-FR") + " €";
 
@@ -120,6 +123,13 @@ function EditeurQuantite({ article, onValider, onAnnuler }) {
   );
 }
 
+// Les lignes déjà affichées gardent leur place ; les nouvelles arrivent en bas de la liste.
+export function garderOrdre(affiches, frais) {
+  const parId = new Map(frais.map((a) => [a.id, a]));
+  const restes = affiches.filter((a) => parId.has(a.id)).map((a) => parId.get(a.id));
+  return [...restes, ...frais.filter((a) => !affiches.some((x) => x.id === a.id))];
+}
+
 // Salutation selon l'heure : bonjour de 5 h à 18 h, bonsoir le reste du temps.
 export function salutation(heure) {
   return heure >= 5 && heure < 18 ? "Bonjour" : "Bonsoir";
@@ -132,18 +142,23 @@ export default function Accueil() {
   const [proposition, setProposition] = useState(null);
   const [bulle, setBulle] = useState(null);
   const [bulleSort, fermerBulle] = useFermetureAnimee(() => setBulle(null), 140);
+  // Lignes du premier affichage : elles entrent en cascade ; celles qui arrivent après une réponse se déplient.
+  const premieres = useRef(null);
+  if (!premieres.current && donnees) premieres.current = new Set(donnees.aVerifier.map((a) => a.id));
 
-  // La ligne joue sa sortie pendant l'appel au serveur, puis quitte la liste ; en cas d'erreur elle revient.
+  // La ligne joue sa sortie pendant l'appel au serveur et la relecture de l'accueil, puis quitte la liste
+  // au moment où la suivante arrive ; en cas d'erreur elle revient.
   function sortir(article, sens, appel) {
     setSorties((s) => ({ ...s, [article.id]: sens }));
     const fin = () => setSorties(({ [article.id]: _, ...s }) => s);
-    Promise.all([appel, new Promise((r) => setTimeout(r, 650))])
-      .then(([{ donnees: reponse }]) => {
+    const relu = appel.then(({ donnees: r }) => (r?.succes ? api("/accueil").catch(() => null) : null));
+    Promise.all([appel, relu, new Promise((r) => setTimeout(r, DUREE_SORTIE))])
+      .then(([{ donnees: reponse }, frais]) => {
         if (!reponse?.succes) {
           fin();
           return afficherToast(reponse?.erreur || "Une erreur est survenue.");
         }
-        retirer(article, sens === "fini");
+        retirer(article, sens === "fini", frais);
         fin();
       })
       .catch(() => {
@@ -152,20 +167,14 @@ export default function Accueil() {
       });
   }
 
-  // L'article sort tout de suite, puis l'accueil est relu en arrière-plan : l'article suivant à vérifier
-  // remonte dans la liste et les compteurs sont ceux du serveur.
-  function retirer(article, vide) {
-    majDonnees((d) => ({
-      ...d,
-      aVerifier: d.aVerifier.filter((a) => a.id !== article.id),
-      stock_a_verifier: d.stock_a_verifier - 1,
-      stock: vide ? d.stock - 1 : d.stock,
-    }));
-    api("/accueil")
-      .then(({ statut, donnees: frais }) => {
-        if (statut === 200 && frais) majDonnees(frais);
-      })
-      .catch(() => {});
+  // L'article sort et, dans le même temps, l'accueil relu fait arriver le suivant en bas avec les compteurs du serveur ;
+  // sans relecture, seuls les compteurs locaux bougent.
+  function retirer(article, vide, frais) {
+    majDonnees((d) => {
+      const restes = d.aVerifier.filter((a) => a.id !== article.id);
+      if (frais?.statut === 200 && frais.donnees) return { ...frais.donnees, aVerifier: garderOrdre(restes, frais.donnees.aVerifier) };
+      return { ...d, aVerifier: restes, stock_a_verifier: d.stock_a_verifier - 1, stock: vide ? d.stock - 1 : d.stock };
+    });
   }
 
   // Fini ou presque : la ligne propose les Courses avant de sortir (sauf si l'aliment y est déjà).
@@ -294,7 +303,7 @@ export default function Accueil() {
                     {donnees.aVerifier.map((a, i) => (
                       <li
                         key={a.id}
-                        className={[enEdition === a.id && "en-edition carte-active", proposition?.id === a.id && "propose carte-active", sorties[a.id] && "sortie-" + sorties[a.id]].filter(Boolean).join(" ") || undefined}
+                        className={[enEdition === a.id && "en-edition carte-active", proposition?.id === a.id && "propose carte-active", !premieres.current?.has(a.id) && "arrivee", sorties[a.id] && "sortie-" + sorties[a.id]].filter(Boolean).join(" ") || undefined}
                         style={{ "--i": i }}
                         inert={sorties[a.id] ? true : undefined}
                       >
