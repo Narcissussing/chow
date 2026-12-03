@@ -24,6 +24,7 @@ function defilerInstantanement(top) {
 export default function Shell({ children }) {
   const header = useRef(null);
   const location = useLocation();
+  const surConnexion = location.pathname === "/login";
   const typeNavigation = useNavigationType();
   const positions = useRef(lirePositions());
   useReprisePage();
@@ -37,7 +38,7 @@ export default function Shell({ children }) {
     publierHauteurHeader();
     window.addEventListener("resize", publierHauteurHeader);
     return () => window.removeEventListener("resize", publierHauteurHeader);
-  }, []);
+  }, [surConnexion]);
 
   useEffect(() => {
     const viewport = document.querySelector('meta[name="viewport"]');

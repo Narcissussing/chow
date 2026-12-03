@@ -8,7 +8,7 @@ test("sans session, une page protégée renvoie vers la connexion avec le chemin
   simulerApi({ "/session": [401, { erreur: "Non connecté." }] });
   rendreApp("/");
   expect(await screen.findByText("Se connecter")).toBeInTheDocument();
-  expect(document.title).toBe("Chow — Connexion");
+  expect(document.title).toBe("Family Hub — Connexion");
 });
 
 test("l'accueil connecté affiche Stats, Stock et Courses chiffrés", async () => {

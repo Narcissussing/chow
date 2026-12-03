@@ -73,9 +73,9 @@ try {
     verifier("login en formulaire → 415", r.statut === 415);
     r = await appel("POST", "/api/login", { email: EMAIL, password: "faux" });
     verifier("login faux → 401 + message", r.statut === 401 && r.donnees?.erreur === "Email ou mot de passe incorrect.");
-    for (let i = 0; i < 4; i++) await appel("POST", "/api/login", { email: EMAIL, password: "faux" });
+    for (let i = 0; i < 2; i++) await appel("POST", "/api/login", { email: EMAIL, password: "faux" });
     r = await appel("POST", "/api/login", { email: EMAIL, password: "faux" });
-    verifier("6e échec de connexion → 429", r.statut === 429, String(r.statut));
+    verifier("4e tentative de connexion → 429", r.statut === 429, String(r.statut));
     r = await appel("POST", "/api/login", { email: EMAIL, password: MOT_DE_PASSE });
     verifier("même le bon mot de passe est bloqué", r.statut === 429);
     const blocage = await db.query("SELECT jusqua > NOW() + INTERVAL '29 days' AS mois FROM app.ip_bloquees WHERE ip IN ('::1', '127.0.0.1', '::ffff:127.0.0.1')");

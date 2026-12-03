@@ -10,6 +10,7 @@ import { Strategy as LocalStrategy } from "passport-local";
 import { calculerStats, ficheProduit, jourIso, prevoirArticle, quantile } from "./stats.js";
 import { bornesTickets, detailTickets } from "./tickets.js";
 import { habitudes, plan } from "./plan.js";
+import { routesConnexionFamille } from "./connexion-famille.js";
 
 const app = express();
 
@@ -211,6 +212,7 @@ app.use(express.static("public"));
 app.use(express.static("frontend/dist", { index: false }));
 app.get(["/login", "/", "/stats", "/aliments", "/aliments/:idAliment", "/parametres", "/parametres/aliments", "/parametres/aliments/:idAliment",
     "/stock", "/courses", "/calories"], function (req, res) {
+    if (req.path.toLowerCase() === "/login") res.set("Referrer-Policy", "no-referrer");
     res.sendFile("index.html", { root: "frontend/dist" });
 });
 
@@ -309,7 +311,7 @@ function utilisateurPublic(utilisateur) {
 // bloquer un compte du foyer un mois. Débloquer : DELETE FROM app.ip_bloquees WHERE ip = '…'.
 const BLOCAGE_IP = "30 days";
 const FENETRE_ECHECS_MS = 15 * 60 * 1000;
-const MAX_ECHECS = { ip: 5, email: 10 };
+const MAX_ECHECS = { ip: 3, email: 10 };
 const echecsConnexion = new Map();
 
 function cleEchecs(type, valeur) {
@@ -345,13 +347,13 @@ app.post("/api/login", async function (req, res, next) {
             console.log("Connexion bloquée :", req.ip, req.body.email);
             return res.status(429).json({ erreur: "Trop d'essais. Connexion bloquée." });
         }
+        noterEchec(cles);
     } catch (err) {
         return next(err);
     }
     passport.authenticate("local", async function (err, utilisateur) {
         if (err) return next(err);
         if (!utilisateur) {
-            noterEchec(cles);
             if (connexionBloquee(cles.slice(0, 1))) {
                 await db.query(
                     `INSERT INTO app.ip_bloquees (ip, jusqua) VALUES ($1, NOW() + INTERVAL '${BLOCAGE_IP}')
@@ -383,6 +385,8 @@ app.get("/api/session", function (req, res) {
     }
     res.json({ utilisateur: utilisateurPublic(req.user) });
 });
+
+routesConnexionFamille(app, { utilisateurPublic, production: process.env.NODE_ENV === "production", origineCdt: process.env.CDT_ORIGIN });
 
 // Tout ce qui est déclaré APRÈS cette ligne exige d'être connecté.
 app.use(requireAuth);

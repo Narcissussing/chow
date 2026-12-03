@@ -80,7 +80,13 @@ de survivre aux arrêts automatiques de Fly.io.
 
 `exigerAdmin` protège les routes des Paramètres ; côté client, `Protege
 admin` renvoie les autres comptes vers l’accueil. `POST /api/login` compte
-les échecs (en mémoire) et bloque une IP 30 jours dans `ip_bloquees`.
+les échecs (en mémoire) et bloque une IP 30 jours au troisième échec.
+
+- `/login` affiche Family Hub pour Chow et CDT.
+- Logo Family Hub : `frontend/public/family-hub.svg` (étoile et porte en arc, choisi le 2026-12-02), repris animé dans `Login.jsx`.
+- `connexion-famille.js` émet un code à usage unique de 60 s après authentification.
+- La destination de CDT est fixée sur le serveur et l’échange exige le vérificateur de la demande.
+- `CDT_ORIGIN` peut remplacer le retour par défaut `http://localhost:3000` en local ou `https://check-da-train.fly.dev` sur Fly.
 
 ## Limites connues
 

@@ -1,61 +1,109 @@
+.header[hidden] { display: none; }
+
+main.hub-login {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  width: 100%;
+  max-width: none;
+  padding: 28px 16px;
+  background: radial-gradient(ellipse at 82% 12%, #f8d7b8, transparent 52%), #f5f0e8;
+}
+
 .login-carte {
-  max-width: 380px;
-  margin: 0 auto;
-  background: var(--surface);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 430px;
+  padding: 24px;
+  padding: clamp(24px, 7vw, 40px);
   border: 1.5px solid var(--border);
-  border-radius: var(--radius);
-  padding: 28px 24px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 22px 65px rgb(75 46 28 / 0.12);
+  animation: login-entree 350ms ease-out both;
 }
 
-.login-form {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.login-marque { display: flex; align-items: center; margin-bottom: 28px; }
+.login-marque svg {
+  flex: none;
+  width: 64px;
+  height: 64px;
 }
-
-.login-form label {
-  font-family: var(--font-body);
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--text-muted);
-  margin-top: 12px;
+/* Les deux carrés s'ouvrent en étoile, puis la porte apparaît. */
+.login-marque__losange { transform-origin: 60px 60px; animation: login-etoile 600ms 120ms cubic-bezier(.2, .8, .2, 1) both; }
+.login-marque__porte { transform-origin: 60px 60px; animation: login-porte 350ms 480ms cubic-bezier(.2, .8, .2, 1) both; }
+.login-marque--attente .login-marque__losange {
+  animation: login-etoile 600ms 120ms cubic-bezier(.2, .8, .2, 1) both, login-tourne 1.8s cubic-bezier(.77, 0, .175, 1) infinite;
 }
-
+@keyframes login-tourne { from { transform: rotate(0deg); } 70%, to { transform: rotate(90deg); } }
+@keyframes login-etoile { from { transform: rotate(-45deg); } }
+@keyframes login-porte { from { opacity: 0; transform: scale(.8); } }
+.login-marque h1 {
+  margin: 0 0 0 12px;
+  color: #203d34;
+  white-space: nowrap;
+  font: 800 2.25rem/1.05 "DM Sans", sans-serif;
+  letter-spacing: -0.07em;
+}
+.login-form { display: flex; flex-direction: column; }
+.login-form label { margin: 0 0 7px; color: var(--text); font-weight: 700; }
+.login-form label + input { margin-bottom: 16px; }
 .login-form input {
-  font-family: var(--font-body);
-  font-size: 1rem;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
   padding: 10px 12px;
   border: 1.5px solid var(--border);
   border-radius: 10px;
-  background: var(--bg);
+  background: #f7f3ed;
   color: var(--text);
+  font: 500 1rem "DM Sans", sans-serif;
+  transition: background-color 160ms ease, border-color 160ms ease;
 }
-
-.login-form input:focus {
-  outline: none;
-  border-color: #d77a4291;
-}
-
-.btn-connexion {
-  margin-top: 22px;
-  padding: 12px;
-  border: none;
-  border-radius: 10px;
-  background: var(--accent);
-  color: white;
-  font-family: var(--font-body);
-  font-size: 0.95rem;
-  font-weight: 600;
+.login-form input:focus { outline: 2px solid #2f6f62; outline-offset: 2px; background: var(--surface); }
+.login-secret { position: relative; }
+.login-secret input { padding-right: 88px; }
+.login-secret button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  bottom: 4px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #295e51;
+  font: 700 .88rem "DM Sans", sans-serif;
   cursor: pointer;
-  transition: opacity 0.15s ease;
+}
+.login-erreur { margin: 12px 0 0; color: #a33120; font-size: .9rem; }
+.btn-connexion {
+  margin-top: 24px;
+  min-height: 52px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: #285d4f;
+  color: #fff;
+  font: 800 1rem "DM Sans", sans-serif;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+.btn-connexion:hover { background: #1e493e; }
+.btn-connexion:active { transform: scale(.98); }
+.btn-connexion:disabled { opacity: .7; cursor: wait; }
+
+@keyframes login-entree {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.btn-connexion:hover {
-  opacity: 0.9;
-}
-
-.btn-connexion:active {
-  transform: scale(0.98);
+@media (prefers-reduced-motion: reduce) {
+  .login-carte, .login-marque .login-marque__losange, .login-marque__porte { animation: none; }
+  .login-form input, .btn-connexion { transition: none; }
 }
 
 .page-header__description {
@@ -68,12 +116,4 @@
 
 .journal-section .page-header__description {
   margin-bottom: 30px;
-}
-
-#email,
-#password {
-  box-sizing: border-box;
-  height: 38px;
-  font-size: 0.9rem;
-  line-height: normal;
 }

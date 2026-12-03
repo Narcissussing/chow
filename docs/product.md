@@ -176,7 +176,7 @@ preset hebdomadaire ajoute uniquement les courses manquantes.
 - toutes les pages, sauf la connexion, exigent une session ;
 - un administrateur (`users.admin`, le compte d’Olumide) accède seul aux
   Paramètres ; le serveur refuse ces routes aux autres comptes (403) ;
-- connexion limitée : 5 échecs en 15 min bloquent l’adresse IP 30 jours
+- connexion Family Hub : 3 échecs en 15 min bloquent l’adresse IP 30 jours
   (table `ip_bloquees`), 10 échecs verrouillent l’email 15 min ;
 - les comptes sont créés ou réinitialisés avec
   `scripts/creer-utilisateur.js`.

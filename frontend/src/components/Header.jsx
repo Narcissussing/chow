@@ -20,7 +20,7 @@ export function IconeParametres() {
 export default function Header({ ref }) {
   const { pathname } = useLocation();
   return (
-    <header className="header" ref={ref}>
+    <header className="header" ref={ref} hidden={pathname === "/login"}>
       <div className="header__inner">
         <Link to="/" className="logo">Chow</Link>
         <nav className="nav">
