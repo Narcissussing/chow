@@ -4,6 +4,12 @@ Synthèse issue de l’historique Git, qui reste la source détaillée. Le trava
 futur appartient à Jira ; les choix structurants sont indexés dans
 [Décisions](decisions.md).
 
+## 2026-12
+
+- Clémentine suivie au niveau (plein, à moitié…), Knacki Poulet compté au pack
+  (1, 2 ou 3), piment antillais à 4,90 € ; tickets Marché Frais et Leclerc du
+  3 décembre.
+
 ## 2026-11
 
 - Clémentine séparée de la Mandarine (4 € à 6 € par passage) ; tickets Marché
