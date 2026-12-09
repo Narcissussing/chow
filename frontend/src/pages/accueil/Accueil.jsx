@@ -8,6 +8,7 @@ import "../stock/StockItem.css";
 import { useEffect, useRef, useState } from "react";
 import { usePageData } from "../../hooks/usePageData.js";
 import { useFermetureAnimee } from "../../hooks/useFermetureAnimee.js";
+import { CaddieCourses, DUREE_DEJA_COURSES, useDoubleToucher, useRangerCaddie } from "../../components/VersCourses.jsx";
 import "./Accueil.css";
 
 const ICONES = {
@@ -35,6 +36,23 @@ const ICONES = {
     </>
   ),
 };
+
+// Tuile de l'emoji : deux touchers y font apparaître le caddie d'ajout aux Courses (le badge « déjà dans les Courses »
+// garde son toucher).
+function TuileVerifier({ propose, secoue, onDouble, children }) {
+  const toucher = useDoubleToucher(onDouble);
+  return (
+    <span
+      className={"accueil-verifier__tuile vers-courses-hote" + (propose ? " propose-courses" : "") + (secoue ? " deja-courses" : "")}
+      title="Deux touchers : aux Courses"
+      onClick={(e) => {
+        if (!e.target.closest(".accueil-verifier__courses")) toucher(e);
+      }}
+    >
+      {children}
+    </span>
+  );
+}
 
 // Durée de la sortie d'une ligne dans Accueil.css (glissé puis repli), jusqu'à la dernière image.
 const DUREE_SORTIE = 800;
@@ -199,6 +217,35 @@ export default function Accueil() {
     sortir(article, sens, Promise.all([enregistrer(), ajout]).then(([stock, courses]) => (courses.donnees?.succes ? stock : courses)));
   }
 
+  // Deux touchers sur l'emoji : il devient le caddie d'ajout aux Courses et les autres réponses de la ligne se floutent
+  // jusqu'au choix ; toucher ailleurs range le caddie. Déjà dans la liste, l'emoji se secoue et la bulle le dit.
+  const [caddie, setCaddie] = useState(null);
+  const [secousse, setSecousse] = useState(null);
+  useRangerCaddie(caddie != null, () => setCaddie(null));
+  function montrerCaddie(article) {
+    if (sorties[article.id] || proposition?.id === article.id || enEdition === article.id || !article.food_id) return;
+    if (article.deja_en_courses) {
+      setSecousse(article.id);
+      setTimeout(() => setSecousse((id) => (id === article.id ? null : id)), DUREE_DEJA_COURSES);
+      setBulle(article.id);
+      return;
+    }
+    setCaddie(article.id);
+  }
+  function ajouterParCaddie(article, bouton) {
+    setCaddie(null);
+    const r = bouton.getBoundingClientRect();
+    const marquer = (deja) =>
+      majDonnees((d) => ({ ...d, aVerifier: d.aVerifier.map((a) => (a.food_id === article.food_id ? { ...a, deja_en_courses: deja } : a)) }));
+    api("/courses/ajouter", { method: "POST", body: { idAliment: article.food_id } })
+      .then(({ donnees: rep }) => {
+        if (!rep?.succes) return afficherToast(rep?.erreur || "Une erreur est survenue.");
+        jeterAuxCourses({ getBoundingClientRect: () => r }, article.emoji);
+        marquer(true);
+      })
+      .catch(() => afficherToast("Une erreur est survenue."));
+  }
+
   // Toucher ailleurs que sur la question l'annule : l'aliment reste tel quel, rien n'est enregistré.
   useEffect(() => {
     if (!proposition) return;
@@ -303,18 +350,19 @@ export default function Accueil() {
                     {donnees.aVerifier.map((a, i) => (
                       <li
                         key={a.id}
-                        className={[enEdition === a.id && "en-edition carte-active", proposition?.id === a.id && "propose carte-active", !premieres.current?.has(a.id) && "arrivee", sorties[a.id] && "sortie-" + sorties[a.id]].filter(Boolean).join(" ") || undefined}
+                        className={[caddie === a.id && "caddie-propose", enEdition === a.id && "en-edition carte-active", proposition?.id === a.id && "propose carte-active", !premieres.current?.has(a.id) && "arrivee", sorties[a.id] && "sortie-" + sorties[a.id]].filter(Boolean).join(" ") || undefined}
                         style={{ "--i": i }}
                         inert={sorties[a.id] ? true : undefined}
                       >
-                        <span className="accueil-verifier__tuile">
-                          <span className="accueil-verifier__emoji" aria-hidden="true">{a.emoji}</span>
+                        <TuileVerifier propose={caddie === a.id} secoue={secousse === a.id} onDouble={() => montrerCaddie(a)}>
+                          <span className="accueil-verifier__emoji vers-courses__media" aria-hidden="true">{a.emoji}</span>
+                          <CaddieCourses actif={caddie === a.id} nom={a.nom} onAjouter={(bouton) => ajouterParCaddie(a, bouton)} />
                           {a.deja_en_courses && (
                             <button type="button" className="accueil-verifier__courses" aria-label={`${a.nom} : déjà dans les Courses`} title="Déjà dans les Courses" onClick={() => (bulle === a.id ? fermerBulle() : setBulle(a.id))}>
                               {bulle === a.id && <span className={"accueil-verifier__bulle" + (bulleSort ? " ferme" : "")} role="status">Déjà dans les Courses</span>}
                             </button>
                           )}
-                        </span>
+                        </TuileVerifier>
                         <span className="accueil-verifier__nom">
                           <b className="nom-defile">{a.nom}</b>
                           <span className="accueil-verifier__jours">{proposition?.id === a.id ? "Aux Courses ?" : `il y a ${Math.round(a.jours / 7)} sem.`}</span>

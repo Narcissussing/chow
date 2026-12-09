@@ -95,6 +95,34 @@ test("badge caddie sur un aliment déjà dans les Courses, bulle au toucher", as
   await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
 });
 
+test("deux touchers sur l'emoji : caddie et réponses floutées jusqu'au choix ; déjà dans les Courses, secousse et bulle", async () => {
+  const requetes = ouvrirAccueil();
+  await screen.findByRole("button", { name: "Lait : fini" });
+  const ligne = (nom) => screen.getByRole("button", { name: `${nom} : fini`, hidden: true }).closest("li");
+  const tuile = (nom) => ligne(nom).querySelector(".accueil-verifier__tuile");
+  expect(document.querySelector(".caddie-propose")).toBeNull();
+
+  fireEvent.click(tuile("Lait"));
+  fireEvent.click(tuile("Lait"));
+  expect(ligne("Lait")).toHaveClass("caddie-propose");
+  expect(requetes).toEqual([]);
+  fireEvent.pointerDown(document.body);
+  expect(ligne("Lait")).not.toHaveClass("caddie-propose");
+
+  fireEvent.click(tuile("Lait"));
+  fireEvent.click(tuile("Lait"));
+  fireEvent.click(screen.getByRole("button", { name: "Ajouter Lait aux Courses" }));
+  expect(ligne("Lait")).not.toHaveClass("caddie-propose");
+  await waitFor(() => expect(requetes).toEqual([{ chemin: "/courses/ajouter", corps: { idAliment: "lait" } }]));
+
+  fireEvent.click(tuile("Riz"));
+  fireEvent.click(tuile("Riz"));
+  expect(tuile("Riz")).toHaveClass("deja-courses");
+  expect(ligne("Riz")).not.toHaveClass("caddie-propose");
+  expect(screen.getByRole("status")).toHaveTextContent("Déjà dans les Courses");
+  expect(requetes).toHaveLength(1);
+});
+
 test("après une vérification, les lignes restantes gardent leur place et la nouvelle arrive en bas", () => {
   const affiches = [{ id: 1 }, { id: 2 }, { id: 3 }].map((a) => ({ ...a, v: 0 }));
   const frais = [{ id: 7, v: 1 }, { id: 3, v: 1 }, { id: 1, v: 1 }];

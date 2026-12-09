@@ -6,6 +6,10 @@ futur appartient à Jira ; les choix structurants sont indexés dans
 
 ## 2026-12
 
+- Deux touchers sur l'emoji ou la photo d'un aliment (Stock, « Encore à la
+  maison ? ») font apparaître le caddie d'envoi aux Courses ; le magasin choisi reste filtré quand un
+  ajout lui échappe (le caddie scintille) ; tickets Marché Frais, Leclerc et
+  Action du 9 décembre.
 - Clémentine suivie au niveau (plein, à moitié…), Knacki Poulet compté au pack
   (1, 2 ou 3), piment antillais à 4,90 € ; tickets Marché Frais et Leclerc du
   3 décembre.

@@ -108,6 +108,27 @@ function Courses({ donnees }) {
   // Seuls ses articles restent (et ceux sans magasin connu), et la fourchette ne compte que ses prix.
   const [enseigne, setEnseigne] = useLocalStorage("magasinCourses", (v) => v || "tous");
   const enseigneActive = enseigne !== "tous" ? enseigne : null;
+  const enseigneActuelle = useRef(enseigneActive);
+  enseigneActuelle.current = enseigneActive;
+  const estIciMaintenant = (item) => {
+    const e = enseigneActuelle.current;
+    return !e || !item.magasins?.length || item.magasins.includes(e);
+  };
+  const [etincelle, setEtincelle] = useState(0);
+  // Article caché par le magasin choisi : la page remonte et le caddie scintille pour dire qu'il est bien dans la liste.
+  // L'étincelle attend que la page soit arrivée en haut (au plus 1,5 s), puis un temps pour voir le caddie.
+  function signalerHorsFiltre(delai = 0) {
+    const reduit = mouvementReduit();
+    planifier(() => {
+      window.scrollTo({ top: 0, behavior: reduit ? "auto" : "smooth" });
+      const debut = Date.now();
+      const attendreLeHaut = () => {
+        if (window.scrollY > 1 && Date.now() - debut < 1500) return planifier(attendreLeHaut, 50);
+        planifier(() => setEtincelle((e) => e + 1), reduit ? 0 : 400);
+      };
+      attendreLeHaut();
+    }, delai);
+  }
   const [choixMagasin, setChoixMagasin] = useState(false);
   const [puces, setPuces] = useState(() => [...new Set(donnees.courses.map(categorieDe))].sort());
   const [actives, setActives] = useState(() => new Set(donnees.courses.map(categorieDe)));
@@ -227,8 +248,6 @@ function Courses({ donnees }) {
   const [fusion, setFusion] = useState(false);
   function revelerNouveaux(lignes) {
     const n = lignes.length;
-    // Article ajouté pendant qu'on est au magasin : on sort du filtre pour le voir arriver.
-    setEnseigne("tous");
     const reduit = mouvementReduit();
     const DUREE_ANNONCE = reduit ? 0 : 1000;
     const ECART = 1300;
@@ -241,7 +260,14 @@ function Courses({ donnees }) {
       setAnnonce({ n, dx, dy, cle: Date.now() });
       planifier(() => setAnnonce(null), DUREE_ANNONCE);
     }
-    lignes.forEach((ligne, index) => {
+    // Le magasin choisi reste : ce qu'il cache est annoncé par le caddie, le reste arrive dans la liste.
+    const ici = lignes.filter(estIciMaintenant);
+    let debut = DUREE_ANNONCE + 300;
+    if (ici.length < n) {
+      signalerHorsFiltre(debut);
+      debut += reduit ? 0 : 1500;
+    }
+    ici.forEach((ligne, index) => {
       planifier(() => {
         setActives((a) => (a.has(categorieDe(ligne)) ? a : new Set([...a, categorieDe(ligne)])));
         cartes.current[ligne.id]?.scrollIntoView?.({ behavior: reduit ? "auto" : "smooth", block: "center" });
@@ -250,7 +276,7 @@ function Courses({ donnees }) {
           majEffets(ligne.id, { vientDArriver: true });
           planifier(() => majEffets(ligne.id, { vientDArriver: false }), HALO);
         }, 450);
-      }, DUREE_ANNONCE + 300 + index * ECART);
+      }, debut + index * ECART);
     });
     planifier(() => {
       setFusion(true);
@@ -258,7 +284,7 @@ function Courses({ donnees }) {
         setFusion(false);
         setAReveler((r) => Math.max(0, r - n));
       }, 350);
-    }, DUREE_ANNONCE + 300 + (n - 1) * ECART + 450 + HALO);
+    }, ici.length ? debut + (ici.length - 1) * ECART + 450 + HALO : debut);
   }
   const nombreAffiche = items.length - aReveler;
 
@@ -500,6 +526,7 @@ function Courses({ donnees }) {
         if (reponse.courses) appliquerListe(reponse.courses, numero, [reponse.item.id]);
         else setItems((liste) => inserer(liste, { ...preparer(reponse.item), effets: { entree: true } }, cle));
         fermerPanneau();
+        if (reponse.item && !estIciMaintenant(reponse.item)) signalerHorsFiltre(400);
       })
       .catch(gererErreurReseau)
       .finally(() => {
@@ -779,7 +806,7 @@ function Courses({ donnees }) {
               />
             </div>
             <span className={"magasin-zone" + (choixMagasin ? " ouvert" : "")}>
-              <BoutonMagasin actif={magasin} logosSortis={choixMagasin} enseigne={choixMagasin ? "tous" : enseigne} onBasculer={basculerMagasin} onChoisirMagasin={() => setChoixMagasin(true)} />
+              <BoutonMagasin actif={magasin} logosSortis={choixMagasin} enseigne={choixMagasin ? "tous" : enseigne} etincelle={etincelle} onBasculer={basculerMagasin} onChoisirMagasin={() => setChoixMagasin(true)} />
               {choixMagasin && <TiroirMagasins enseigne={enseigne} onChoisir={setEnseigne} onFermer={() => setChoixMagasin(false)} />}
             </span>
             <span id="badgeCoursesAncre"></span>

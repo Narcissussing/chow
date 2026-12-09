@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import CustomSelect from "../../components/CustomSelect.jsx";
+import { CaddieCourses, useDoubleToucher } from "../../components/VersCourses.jsx";
 import { OPTIONS_CL, classeNiveauCL, estQuantiteBasse, estResteDePonctuel, texteEmplacement, texteJours } from "../../utils/stock.js";
 import "./StockItem.css";
 
@@ -91,8 +92,10 @@ function Edition({ item, valeur, setValeur, onSoustraire, onAjouterCourses }) {
   );
 }
 
-export default function StockItem({ item, visible, edition, setValeurEdition, onCarteClic, onSoustraire, onAjouterCourses, onSupprimer, onFinEntree, ref }) {
+export default function StockItem({ item, visible, edition, setValeurEdition, onCarteClic, onSoustraire, onAjouterCourses, caddie = false, onMontrerCaddie, onAjouterParCaddie, onSupprimer, onFinEntree, ref }) {
   const { effets } = item;
+  // Deux touchers sur la photo ou l'emoji : le caddie d'ajout aux Courses ; un seul ouvre la carte comme ailleurs.
+  const toucherMedia = useDoubleToucher(onMontrerCaddie, onCarteClic);
   const enEdition = Boolean(edition);
   const classes = ["stock-item", "carte-article"];
   if (!visible) classes.push("hidden");
@@ -112,7 +115,17 @@ export default function StockItem({ item, visible, edition, setValeurEdition, on
         if (e.target === e.currentTarget && effets.entree) onFinEntree();
       }}
     >
-      {item.image ? <img src={"/" + item.image} alt={item.nom} className="stock-item__img" /> : <div className="stock-item__emoji">{item.emoji}</div>}
+      <div
+        className={"stock-item__media vers-courses-hote" + (caddie ? " propose-courses" : "") + (effets.dejaCourses ? " deja-courses" : "")}
+        title="Deux touchers : aux Courses"
+        onClick={(e) => {
+          e.stopPropagation();
+          toucherMedia(e);
+        }}
+      >
+        {item.image ? <img src={"/" + item.image} alt={item.nom} className="stock-item__img vers-courses__media" /> : <div className="stock-item__emoji vers-courses__media">{item.emoji}</div>}
+        <CaddieCourses actif={caddie} nom={item.nom} onAjouter={onAjouterParCaddie} />
+      </div>
 
       <div className="stock-item__body">
         <div className="stock-item__infos">

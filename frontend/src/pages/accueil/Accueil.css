@@ -822,3 +822,24 @@ main:has(.home-links) .hero {
   transform: scale(0.95) translateY(4px);
   transition: opacity 0.14s ease-out, transform 0.14s ease-out;
 }
+
+/* Envoi aux Courses par deux touchers : le caddie prend la tuile de l'emoji. */
+.accueil-verifier__tuile {
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* Caddie proposé par deux touchers : les autres réponses se floutent jusqu'au choix (toucher dessus range le caddie). */
+.accueil-verifier li > .accueil-verifier__quantite,
+.accueil-verifier li > .accueil-verifier__oui,
+.accueil-verifier li > .accueil-verifier__fini {
+  transition: transform 0.12s ease, filter 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.accueil-verifier li.caddie-propose > .accueil-verifier__quantite,
+.accueil-verifier li.caddie-propose > .accueil-verifier__oui,
+.accueil-verifier li.caddie-propose > .accueil-verifier__fini {
+  filter: blur(2px);
+  opacity: 0.4;
+  pointer-events: none;
+}

@@ -20,6 +20,7 @@ import { normaliserTexte } from "../../utils/texte.js";
 import { classerRecherche } from "../../utils/recherche.js";
 import StockItem, { boutonCoursesVisible } from "./StockItem.jsx";
 import { jeterAuxCourses } from "../../utils/animation.js";
+import { DUREE_DEJA_COURSES, useRangerCaddie } from "../../components/VersCourses.jsx";
 import "./StockPage.css";
 
 const FILTRES = [
@@ -186,6 +187,19 @@ function Stock({ donnees }) {
         majEffets(item.id, { coursesEnvoi: false });
         gererErreurReseau(err);
       });
+  }
+
+  // Deux touchers sur l'aliment : le caddie prend la place de sa photo, un toucher dessus l'envoie aux Courses et
+  // toucher ailleurs le range. Déjà aux Courses, la photo se secoue.
+  const [caddieId, setCaddieId] = useState(null);
+  useRangerCaddie(caddieId != null, () => setCaddieId(null));
+  function montrerCaddie(item) {
+    if (item.dejaEnCourses) {
+      majEffets(item.id, { dejaCourses: true });
+      planifier(() => majEffets(item.id, { dejaCourses: false }), DUREE_DEJA_COURSES);
+      return;
+    }
+    setCaddieId(item.id);
   }
 
   function ajouterSuggestion(suggestion) {
@@ -415,6 +429,12 @@ function Stock({ donnees }) {
               onCarteClic={(event) => surClicCarte(item, event)}
               onSoustraire={(valeur) => soustraire(item, valeur)}
               onAjouterCourses={() => ajouterAuxCourses(item)}
+              caddie={caddieId === item.id}
+              onMontrerCaddie={() => montrerCaddie(item)}
+              onAjouterParCaddie={() => {
+                setCaddieId(null);
+                ajouterAuxCourses(item);
+              }}
               onSupprimer={() => supprimer(item)}
               onFinEntree={() => majEffets(item.id, { entree: false })}
             />

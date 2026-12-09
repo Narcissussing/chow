@@ -318,3 +318,26 @@
 .stock-editable-zone .custom-select {
   min-width: 140px;
 }
+
+/* Photo ou emoji dans un cadre qui porte le caddie du double toucher. */
+.stock-item__media {
+  display: flex;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: var(--radius) var(--radius) 0 0;
+  cursor: pointer;
+}
+
+.stock-item__media > .stock-item__emoji {
+  flex: 1;
+}
+
+.vue-liste .stock-item__media {
+  width: 90px;
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+
+.vue-liste .stock-item__media > .stock-item__img,
+.vue-liste .stock-item__media > .stock-item__emoji {
+  height: 100%;
+}

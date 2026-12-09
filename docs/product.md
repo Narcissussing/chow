@@ -37,7 +37,10 @@ dernier), Stock (aliments encore présents, dont ceux à vérifier) et Courses
 
 « Encore à la maison ? » : un aliment marqué fini ou passé bas (presque vide,
 vide, moins de 2) propose « Aux Courses ? » avant de quitter la liste, sauf
-s'il y est déjà.
+s'il y est déjà. Deux touchers sur l'emoji le changent en caddie : un toucher
+dessus l'envoie aux Courses (il s'y envole), toucher ailleurs le range ;
+pendant ce temps les autres réponses de la ligne sont floutées. Déjà dans la
+liste, l'emoji se secoue et la bulle le dit.
 
 ### Dépenses et estimation des Courses
 
@@ -83,7 +86,8 @@ Inventaire de ce qui est disponible à la maison.
 - emplacements Frigo, Congélateur et Réserve ;
 - recherche, filtres, tris et vues grille/liste ;
 - ajout, modification, suppression et ajustements rapides ;
-- envoi vers Courses sans doublon actif ;
+- envoi vers Courses sans doublon actif ; deux touchers sur la photo ou
+  l'emoji y font apparaître le caddie d'envoi (secousse s'il y est déjà) ;
 - filtre « À vérifier » : aliments encore présents sans mise à jour depuis 3
   semaines, 4 jours pour les fruits et légumes hors congélateur et les restes
   ponctuels (aussi en tête de « Encore à la maison ? » sur l'Accueil) ;
@@ -111,8 +115,9 @@ Liste de courses utilisable avant et pendant les achats.
   à Marché Frais, pommes de terre à Leclerc, papier toilette et essuie-tout à
   Leclerc et Action, rayon asiatique à Tiger Market), sinon tickets et cases
   cochées des 3 derniers mois. Les articles du magasin restent (et ceux sans
-  magasin connu), les autres sont masqués ; la liste est relue toutes les 15 s et un article
-  ajouté ailleurs fait sortir du filtre pour le voir arriver ;
+  magasin connu), les autres sont masqués ; la liste est relue toutes les 15 s. Un article
+  ajouté (ici ou ailleurs) que le magasin choisi cache garde le filtre : la
+  page remonte et le caddie scintille ;
 - panier de la tournée en mode magasin, à la place du titre : barre par rayon
   (piste = toute la liste prévue, parts = ce qui est au chariot, collées
   sans espace, +1/+2/+5 comptés dans l'unité du Stock : un œuf au prix d'une

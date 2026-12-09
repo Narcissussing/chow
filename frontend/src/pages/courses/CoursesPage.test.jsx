@@ -640,7 +640,7 @@ test("tri par catégorie : un rayon filtré n'affiche plus son titre", async () 
   expect(titres).toEqual(["Laitiers"]);
 });
 
-test("mode magasin : la liste est relue toutes les 15 s ; un nouvel article fait sortir du filtre de magasin", async () => {
+test("mode magasin : la liste est relue toutes les 15 s ; un nouvel article d'un autre magasin garde le filtre et fait scintiller le caddie", async () => {
   jest.useFakeTimers();
   const pain = { id: 21, food_id: "pain", nom: "Pain", emoji: "🍞", categorie: "Laitiers", tracking_type: "unite", quantite_stock: null, commentaire: null, photos: [], magasins: ["Leclerc"] };
   let appels = 0;
@@ -662,9 +662,33 @@ test("mode magasin : la liste est relue toutes les 15 s ; un nouvel article fait
   expect(document.querySelector(".btn-magasin__logo")).not.toBeNull();
   await act(async () => jest.advanceTimersByTime(15000));
   expect(appels).toBe(1);
-  expect(document.querySelector(".btn-magasin__logo")).toBeNull();
-  act(() => jest.advanceTimersByTime(5000));
-  expect(carte("Pain")).not.toHaveClass("hidden");
+  window.scrollTo = jest.fn();
+  act(() => jest.advanceTimersByTime(1800));
+  expect(window.scrollTo).toHaveBeenCalled();
+  expect(document.querySelector(".btn-magasin.scintille")).not.toBeNull();
+  expect(document.querySelector(".btn-magasin__logo")).not.toBeNull();
+  expect(carte("Pain")).toHaveClass("hidden");
+});
+
+test("ajout d'un article caché par le magasin choisi : la page remonte et le caddie scintille", async () => {
+  jest.useFakeTimers();
+  localStorage.setItem("magasinCourses", "Carrefour");
+  const pain = { id: 21, food_id: "pain", nom: "Pain", emoji: "🍞", categorie: "Laitiers", tracking_type: "unite", quantite_stock: null, commentaire: null, photos: [], magasins: ["Leclerc"] };
+  const courses = COURSES.map((c) => ({ ...c, magasins: ["Carrefour"] }));
+  ouvrirCourses({ "/courses/ajouter": [200, { succes: true, item: pain, courses: [...courses, pain] }] }, { courses });
+  await act(async () => jest.runOnlyPendingTimers());
+  await attendrePage();
+  window.scrollTo = jest.fn();
+  fireEvent.click(document.getElementById("btnToggleAjoutCourse"));
+  const champ = document.getElementById("rechercheAlimentCourses");
+  fireEvent.change(champ, { target: { value: "Baguette maison" } });
+  await act(async () => fireEvent.keyDown(champ, { key: "Enter" }));
+  await act(async () => jest.advanceTimersByTime(800));
+  expect(window.scrollTo).toHaveBeenCalled();
+  expect(document.querySelector(".btn-magasin.scintille")).not.toBeNull();
+  expect(document.querySelector(".btn-magasin__logo")).not.toBeNull();
+  act(() => jest.advanceTimersByTime(1200));
+  expect(document.querySelector(".btn-magasin.scintille")).toBeNull();
 });
 
 test("double tap sur + : mode ponctuel, les ajouts partent ponctuels ; double tap pour revenir", async () => {

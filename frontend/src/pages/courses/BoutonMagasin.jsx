@@ -12,9 +12,19 @@ const TRAITS = [
 
 const mouvementReduit = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
+const RAYONS = [0, 45, 90, 135, 180, 225, 270, 315];
+
 // Un toucher : entrer ou sortir du mode magasin. Deux touchers rapprochés : sortir les logos pour choisir le magasin,
 // sans toucher au mode magasin. Logos sortis, un toucher sur le caddie ne fait que les ranger (le tiroir s'en charge).
-export default function BoutonMagasin({ actif, logosSortis = false, enseigne, onBasculer, onChoisirMagasin }) {
+// Chaque nouvelle valeur d'etincelle fait scintiller le caddie (article ajouté que le magasin choisi cache).
+export default function BoutonMagasin({ actif, logosSortis = false, enseigne, etincelle = 0, onBasculer, onChoisirMagasin }) {
+  const [eclat, setEclat] = useState(0);
+  useEffect(() => {
+    if (!etincelle) return;
+    setEclat(etincelle);
+    const fin = setTimeout(() => setEclat(0), 1100);
+    return () => clearTimeout(fin);
+  }, [etincelle]);
   const svg = useRef(null);
   const [sens, setSens] = useState(null);
   const depart = useRef(actif);
@@ -57,6 +67,7 @@ export default function BoutonMagasin({ actif, logosSortis = false, enseigne, on
   if (actif) classes.push("actif");
   if (sens === "aller") classes.push("entre");
   if (sens === "retour") classes.push("sort");
+  if (eclat) classes.push("scintille");
 
   return (
     <button
@@ -95,6 +106,13 @@ export default function BoutonMagasin({ actif, logosSortis = false, enseigne, on
           <circle className="trait" cx="33" cy="39" r="2.8" />
         </g>
       </svg>
+      {eclat > 0 && (
+        <span key={eclat} className="btn-magasin__eclat" aria-hidden="true">
+          {RAYONS.map((angle, i) => (
+            <span key={angle} className="btn-magasin__rayon" style={{ "--angle": angle + "deg", "--i": i }} />
+          ))}
+        </span>
+      )}
       {logo && <LogoEnseigne key={enseigne} nom={enseigne} taille={20} className="btn-magasin__logo" />}
     </button>
   );

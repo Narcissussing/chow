@@ -253,3 +253,35 @@ test("filtre À vérifier : seulement ce qui reste à la maison sans mise à jou
   fireEvent.click(screen.getByRole("button", { name: "À vérifier" }));
   expect(nomsVisibles()).toEqual(["Lait", "Riz"]);
 });
+
+test("deux touchers sur l'emoji : le caddie apparaît, un toucher dessus envoie aux Courses ; toucher ailleurs le range ; déjà en Courses, secousse", async () => {
+  ouvrirStock();
+  await attendrePage();
+  jest.useFakeTimers();
+  const media = (nom) => carte(nom).querySelector(".stock-item__media");
+  fireEvent.click(media("Œuf"));
+  fireEvent.click(media("Œuf"));
+  expect(media("Œuf")).toHaveClass("propose-courses");
+  expect(carte("Œuf")).not.toHaveClass("en-edition");
+  expect(requetes).toEqual([]);
+  fireEvent.pointerDown(document.body);
+  expect(media("Œuf")).not.toHaveClass("propose-courses");
+
+  fireEvent.click(media("Œuf"));
+  fireEvent.click(media("Œuf"));
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: "Ajouter Œuf aux Courses" })));
+  expect(requetes).toEqual([{ chemin: "/courses/ajouter", corps: { idAliment: "oeuf" } }]);
+  expect(media("Œuf")).not.toHaveClass("propose-courses");
+
+  fireEvent.click(media("Riz"));
+  fireEvent.click(media("Riz"));
+  expect(media("Riz")).toHaveClass("deja-courses");
+  expect(media("Riz")).not.toHaveClass("propose-courses");
+  act(() => jest.advanceTimersByTime(500));
+  expect(media("Riz")).not.toHaveClass("deja-courses");
+
+  fireEvent.click(media("Lait"));
+  act(() => jest.advanceTimersByTime(400));
+  expect(carte("Lait")).toHaveClass("en-edition");
+  jest.useRealTimers();
+});

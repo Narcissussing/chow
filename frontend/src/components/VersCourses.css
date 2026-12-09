@@ -1,0 +1,94 @@
+/* Deux touchers sur un aliment : son emoji ou sa photo laisse place au caddie (bouton d'ajout aux Courses) ; toucher
+   ailleurs le range de la même façon ; déjà aux Courses, l'aliment se secoue. */
+.vers-courses-hote {
+  position: relative;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.vers-courses__media {
+  transition: opacity 0.3s cubic-bezier(0.23, 1, 0.32, 1), transform 0.3s cubic-bezier(0.23, 1, 0.32, 1), filter 0.3s ease;
+}
+
+.vers-courses-hote.propose-courses .vers-courses__media {
+  opacity: 0;
+  transform: scale(0.8);
+  filter: blur(3px);
+}
+
+.vers-courses__caddie {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-radius: inherit;
+  background: #e3f0ea;
+  color: #2f6f62;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.2s ease;
+}
+
+.vers-courses-hote.propose-courses .vers-courses__caddie {
+  opacity: 1;
+  pointer-events: auto;
+  transition-duration: 0.3s;
+}
+
+.vers-courses__caddie svg {
+  width: min(62%, 46px);
+  height: auto;
+  transform: scale(0.8);
+  filter: blur(3px);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.vers-courses-hote.propose-courses .vers-courses__caddie svg {
+  transform: none;
+  filter: none;
+  animation: vers-courses-saut 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) 0.1s;
+  transition-duration: 0.35s;
+}
+
+.vers-courses__caddie:active svg {
+  transform: scale(0.92);
+}
+
+.vers-courses-hote.deja-courses {
+  animation: vers-courses-secoue 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes vers-courses-saut {
+  0% { transform: scale(0.8) rotate(12deg); }
+  45% { transform: scale(1.15) rotate(-6deg); }
+  75% { transform: scale(0.97) rotate(2deg); }
+  100% { transform: none; }
+}
+
+@keyframes vers-courses-secoue {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(2px); }
+  30%, 50%, 70% { transform: translateX(-4px); }
+  40%, 60% { transform: translateX(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vers-courses__media,
+  .vers-courses-hote.propose-courses .vers-courses__media,
+  .vers-courses__caddie svg,
+  .vers-courses-hote.propose-courses .vers-courses__caddie svg {
+    transform: none;
+    filter: none;
+    animation: none;
+  }
+
+  .vers-courses-hote.deja-courses {
+    animation: none;
+  }
+}
