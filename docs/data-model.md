@@ -87,7 +87,8 @@ Vues :
 
 - `aliments` : référentiel Chow (`id` slug), nutrition pour 100 g ou 100 ml,
   `tracking_type` (`unite`, `pack`, `cl`), conversions (cuillères, poids à la
-  pièce), `pas_achat`, `prix_habituel`, `article_id`, `magasins` (enseignes
+  pièce), `pas_achat`, `portions_par_pack` (le prix prévu d'un pack × les
+  packs pris au chariot), `prix_habituel`, `article_id`, `magasins` (enseignes
   choisies à la main, texte séparé par des virgules, ex. `leclerc,marche-frais` ; vide = celles de ses achats
   des 3 derniers mois, `v_magasins_habituels`).
   `fibres`, `sucres`, `graisses_saturees` et `sel` ne sont lus par aucune

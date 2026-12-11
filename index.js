@@ -656,7 +656,7 @@ async function chargerPanier() {
     const tournee = (await db.query("SELECT id, debut FROM chow.tournees WHERE fin IS NULL")).rows[0] || null;
     const lignes = (await db.query(
         `SELECT c.id, c.food_id, c.article_id, c.achete, c.enseigne, c.quantite_achetee::float AS quantite_achetee,
-                COALESCE(a.nom, ar.nom, c.nom_libre) AS nom, a.categorie, COALESCE(a.prix_habituel, ar.prix_habituel)::float AS prix_habituel,
+                COALESCE(a.nom, ar.nom, c.nom_libre) AS nom, a.categorie, COALESCE(a.prix_habituel, ar.prix_habituel)::float AS prix_habituel, a.portions_par_pack,
                 COALESCE(h.magasins, '{}') AS magasins
          FROM chow.courses c
          LEFT JOIN chow.aliments a ON a.id = c.food_id
@@ -686,7 +686,9 @@ async function chargerPanier() {
                 prevu = maison.get(l.article_id)?.prevu ?? l.prix_habituel;
                 piece = maison.get(l.article_id)?.piece ?? null;
             }
-            const valeur = l.achete ? (l.quantite_achetee && piece ? l.quantite_achetee * piece : prevu) : null;
+            // Acheté au poids et partagé en portions (tenders, poulet) : le prix prévu vaut un pack, multiplié par les packs pris.
+            const packs = l.quantite_achetee && !piece && l.portions_par_pack ? l.quantite_achetee / l.portions_par_pack : null;
+            const valeur = l.achete ? (l.quantite_achetee && piece ? l.quantite_achetee * piece : packs && prevu != null ? prevu * packs : prevu) : null;
             return {
                 id: l.id, nom: l.nom, rayon: l.article_id ? "Maison" : l.categorie || "Autres", achete: l.achete,
                 enseigne: l.enseigne, magasins: l.magasins, prevu: arrondi(prevu), valeur: arrondi(valeur),
@@ -1028,8 +1030,8 @@ app.get("/api/accueil", lectureApi(async () => {
                 EXISTS (SELECT 1 FROM chow.courses WHERE courses.food_id = stock.food_id AND NOT courses.achete) AS deja_en_courses
          FROM chow.stock JOIN chow.aliments ON aliments.id = stock.food_id
          WHERE ${STOCK_NON_VIDE.replaceAll("quantite", "stock.quantite")} AND stock.date_maj <= CURRENT_DATE - ${JOURS_AVANT_VERIFICATION}
-         -- Produits frais et restes ponctuels d'abord, puis le plus ancien sans mise à jour ; l'id garde un ordre stable entre deux lectures.
-         ORDER BY ${JOURS_AVANT_VERIFICATION}, stock.date_maj, stock.id LIMIT 5`
+         -- Le plus en retard sur son propre délai d'abord, pour que les frais (4 jours) ne cachent pas la viande (21 jours) ; l'id garde un ordre stable.
+         ORDER BY (CURRENT_DATE - stock.date_maj)::numeric / ${JOURS_AVANT_VERIFICATION} DESC, stock.id LIMIT 5`
     );
     return { ...resume.rows[0], semaines: semaines.rows, aVerifier: aVerifier.rows, estimation: await estimerCourses() };
 }));

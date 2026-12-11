@@ -6,6 +6,9 @@ futur appartient à Jira ; les choix structurants sont indexés dans
 
 ## 2026-12
 
+- Tenders comptés en portions (+3, +6, +9) comme le blanc de poulet (+6, +12,
+  +18), le chariot compte le prix d'un pack par +3 ou +6 ; « Encore à la maison ? » classe par retard sur le délai de chacun, la
+  viande n'est plus cachée par les fruits et légumes.
 - Deux touchers sur l'emoji ou la photo d'un aliment (Stock, « Encore à la
   maison ? ») font apparaître le caddie d'envoi aux Courses ; le magasin choisi reste filtré quand un
   ajout lui échappe (le caddie scintille) ; tickets Marché Frais, Leclerc et

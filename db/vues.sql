@@ -250,6 +250,7 @@ COMMENT ON VIEW achats.v_panier_habituel IS 'Articles achetés au moins 6 mois s
 
 COMMENT ON TABLE chow.aliments IS 'Aliment suivi par Chow (valeurs nutritionnelles pour 100 g ou 100 ml), relié à son article d''achat.';
 COMMENT ON COLUMN chow.aliments.article_id IS 'Article d''achat correspondant.';
+COMMENT ON COLUMN chow.aliments.portions_par_pack IS 'Portions d''un pack acheté (tenders 3, poulet 6) : le prix prévu d''un pack est multiplié par les packs pris ; vide = pas de pack.';
 COMMENT ON TABLE chow.stock IS 'Ce qu''il reste à la maison, un aliment par ligne.';
 -- Jours où un aliment n'a été acheté qu'en ponctuel (aucune ligne normale cochée le même jour) : les passages en caisse
 -- de ces jours-là (à un jour près) sont retirés des habitudes et des estimations.

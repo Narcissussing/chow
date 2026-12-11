@@ -90,7 +90,11 @@ Inventaire de ce qui est disponible à la maison.
   l'emoji y font apparaître le caddie d'envoi (secousse s'il y est déjà) ;
 - filtre « À vérifier » : aliments encore présents sans mise à jour depuis 3
   semaines, 4 jours pour les fruits et légumes hors congélateur et les restes
-  ponctuels (aussi en tête de « Encore à la maison ? » sur l'Accueil) ;
+  ponctuels ; « Encore à la maison ? » sur l'Accueil montre d'abord les plus
+  en retard sur leur propre délai (une viande à 6 semaines passe avant un fruit
+  à 4 jours) ;
+- pas d'achat en packs : tenders +3/+6/+9, blanc de poulet +6/+12/+18
+  (portions) ;
 - filtre « Ponctuel » (icône bol) quand il reste un achat ponctuel.
 
 ### Courses
