@@ -94,7 +94,7 @@ export default function FicheProduit({ idAliment, periode, enseigne, euros, onFe
             </div>
             {/* Courbe sur la période choisie : il faut au moins deux mois d'achats pour tracer une évolution. */}
             {fiche.courbe.length > 1 && (
-              <Courbe id="fiche-courbe" largeur={400} hauteur={130} format={(v) => euros(v, 2) + unite}
+              <Courbe id="fiche-courbe" mode="marches" largeur={400} hauteur={130} format={(v) => euros(v, 2) + unite}
                 points={fiche.courbe.map((c) => ({ valeur: c.prix, etiquette: c.etiquette, titre: new Date(c.mois + "-01T00:00:00").toLocaleDateString("fr-FR", { month: "long", year: "numeric" }) }))} />
             )}
             {fiche.habitudes.achats12Mois > 0 && (

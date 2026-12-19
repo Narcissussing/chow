@@ -176,6 +176,27 @@
   color: var(--text-muted);
 }
 
+/* Magasin choisi : la fourchette de toute la liste, en une ligne discrète sous la jauge. */
+.estimation__toute {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.estimation__toute b {
+  color: var(--text);
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Lignes : tuile emoji, nom + détail, montant, barre de part du total */
 .estimation__liste {
   margin: 0 -4px;

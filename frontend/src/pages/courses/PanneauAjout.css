@@ -47,78 +47,58 @@
   overflow: visible;
 }
 
+/* Pas de carte autour : la pastille du champ suffit (marge pour que son ombre ne soit pas coupée pendant l'ouverture). */
 .panneau-ajout__interieur {
-  background: var(--surface);
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius);
-  padding: 14px 16px;
+  padding: 6px 2px 10px;
 }
 
-body.mode-magasin .panneau-ajout__interieur {
-  padding-block: 20px;
-}
-
-@media (max-width: 768px) {
-  #rechercheAlimentCourses {
-      padding-right: 34px;
-    }
-
-
+/* Champ : pastille claire sans contour, qui se soulève un peu quand on écrit (jamais de bordure colorée). */
+.champ-recherche-wrapper {
+  position: relative;
 }
 
 #rechercheAlimentCourses {
+  box-sizing: border-box;
   width: 100%;
+  height: 46px;
   background: var(--surface);
-  border: 1.5px solid var(--border);
+  border: none;
   border-radius: 999px;
-  padding: 9px 18px;
+  padding: 0 48px 0 44px;
   font-family: var(--font-body);
-  font-size: 0.9rem;
-  color: var(--text);
-}
-
-#rechercheAlimentCourses {
+  font-size: 16px;
+  font-weight: 500;
   line-height: normal;
-}
-
-#rechercheAlimentCourses:focus {
-  outline: none;
-  border-color: #d77a4291;
-}
-
-#listeAlimentsCourses {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  right: 0;
-  background: var(--surface);
-  border: 1.5px solid var(--border);
-  border-radius: 10px;
-  list-style: none;
-  z-index: 50;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
-  /* 5 résultats et la moitié du 6e, pour voir qu'on peut faire défiler la suite. */
-  max-height: calc(5.5 * (0.9rem * 1.4 + 20px));
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior: contain;
-  touch-action: pan-y;
-  transform: translateZ(0);
-}
-
-#listeAlimentsCourses li {
-  padding: 10px 18px;
-  font-size: 0.9rem;
-  line-height: 1.4;
   color: var(--text);
-  cursor: pointer;
-  transition: background 0.15s ease;
+  box-shadow: 0 3px 12px rgba(64, 46, 26, 0.1);
+  transition: box-shadow 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-#listeAlimentsCourses li:hover {
-  background: var(--bg);
+#rechercheAlimentCourses::placeholder {
+  color: var(--text-muted);
+  font-weight: 400;
 }
 
+#rechercheAlimentCourses:focus,
+#rechercheAlimentCourses:focus-visible {
+  outline: none;
+  box-shadow: 0 6px 20px rgba(64, 46, 26, 0.14);
+}
+
+.panneau-ajout__loupe {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  background: var(--text-muted);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+}
+
+.panneau-ajout__effacer,
 .panneau-ajout__new,
 .panneau-ajout__plus {
   position: absolute;
@@ -127,8 +107,40 @@ body.mode-magasin .panneau-ajout__interieur {
   pointer-events: none;
 }
 
+.panneau-ajout__effacer {
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  padding: 0;
+  background: #efe8dc;
+  cursor: pointer;
+  transform: translateY(-50%) scale(0.8);
+  transition: opacity 0.15s ease, transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.panneau-ajout__effacer::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  background: var(--text-muted);
+  -webkit-mask: url("/images/svg/effacer-x.svg") center / contain no-repeat;
+  mask: url("/images/svg/effacer-x.svg") center / contain no-repeat;
+}
+
+.panneau-ajout__effacer.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(-50%) scale(1);
+}
+
+.panneau-ajout__effacer:active {
+  transform: translateY(-50%) scale(0.9);
+}
+
 .panneau-ajout__new {
-  right: 42px;
+  right: 46px;
   transform: translateY(-50%) scale(0.6);
   font-size: 0.66rem;
   font-weight: 700;
@@ -142,7 +154,7 @@ body.mode-magasin .panneau-ajout__interieur {
 }
 
 .panneau-ajout__plus {
-  right: 4px;
+  right: 8px;
   width: 30px;
   height: 30px;
   transform: translateY(-50%) scale(0);
@@ -171,25 +183,150 @@ body.mode-magasin .panneau-ajout__interieur {
   pointer-events: auto;
 }
 
-.nouveau .panneau-ajout__new {
-  transform: translateY(-50%) scale(1);
-}
-
+.nouveau .panneau-ajout__new,
 .nouveau .panneau-ajout__plus {
   transform: translateY(-50%) scale(1);
-}
-
-.nouveau .btn-effacer-recherche {
-  display: none;
 }
 
 .nouveau #rechercheAlimentCourses {
   padding-right: 100px;
 }
 
-#rechercheAlimentCourses {
-  box-sizing: border-box;
-  height: 38px;
-  font-size: 0.9rem;
-  line-height: normal;
+/* Résultats : carte flottante, chaque ligne comme une ligne du panier (tuile emoji, nom). */
+#listeAlimentsCourses {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 6px;
+  background: var(--surface);
+  border-radius: 16px;
+  list-style: none;
+  z-index: 50;
+  box-shadow: 0 10px 28px rgba(64, 46, 26, 0.12);
+  /* 5 résultats et la moitié du 6e, pour voir qu'on peut faire défiler la suite. */
+  max-height: calc(5.5 * 54px + 6px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+    display 0.2s allow-discrete;
+}
+
+#listeAlimentsCourses[hidden] {
+  display: none;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition-duration: 0.15s;
+}
+
+@starting-style {
+  #listeAlimentsCourses {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+#listeAlimentsCourses li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  margin-bottom: 2px;
+  padding: 9px 10px 9px 10px;
+  border-radius: 12px;
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+
+#listeAlimentsCourses li[hidden] {
+  display: none;
+}
+
+#listeAlimentsCourses li:active {
+  transform: scale(0.98);
+}
+
+#listeAlimentsCourses li.surbrillance {
+  background: rgba(215, 122, 66, 0.12);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #listeAlimentsCourses li:not(.surbrillance):hover {
+    background: var(--bg);
+  }
+}
+
+.suggestion__tuile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #efe8dc;
+  font-size: 17px;
+  line-height: 1;
+}
+
+.suggestion__texte {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.suggestion__nom {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.suggestion__nom mark {
+  background: none;
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.suggestion__detail {
+  font-size: 12px;
+  font-weight: 600;
+  color: #2f6f62;
+}
+
+/* Déjà dans la liste : petite coche verte à droite. */
+.suggestion__coche {
+  flex: none;
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #e3efe9;
+}
+
+.suggestion__coche::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  background: #2f6f62;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #listeAlimentsCourses,
+  #listeAlimentsCourses li {
+    transition-property: opacity;
+  }
 }

@@ -1,0 +1,521 @@
+/* Graphiques de l'app (Dépenses, Inflation, prix d'un aliment, Par rayon, mini-courbes). Règles communes : aucun
+   montant posé sur le tracé, une seule bulle à la fois, jamais coupée par le bord ; le survol n'existe qu'à la souris. */
+
+/* ---------- Bulle sombre partagée ---------- */
+.g-bulle {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #1a1a1a;
+  color: #fff;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 6px 16px rgba(26, 26, 26, 0.18);
+  animation: g-bulle-entree 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.g-bulle small {
+  font-size: 0.7rem;
+  color: #cfc6b8;
+}
+
+.g-bulle b {
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+@keyframes g-bulle-entree {
+  from {
+    opacity: 0;
+    scale: 0.95;
+  }
+}
+
+/* ---------- En-tête : valeur choisie, puces ---------- */
+.g-entete {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.g-entete__valeur {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  margin: 0;
+}
+
+.g-entete__valeur strong {
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.g-entete__valeur span {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.g-entete__puces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 22px;
+  margin: 0;
+}
+
+.g-puce {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.g-puce--rose {
+  background: #f6d9d2;
+  color: #c8472b;
+}
+
+.g-puce--vert {
+  background: #e3efe9;
+  color: #2f6f62;
+}
+
+/* ---------- Barres des dépenses ---------- */
+.g-barres__corps {
+  display: grid;
+  grid-template-columns: 1fr 46px;
+  /* Place au-dessus pour la bulle de la plus haute barre. */
+  margin-top: 44px;
+}
+
+.g-barres__zone {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: clamp(3px, 1.2%, 8px);
+  height: 160px;
+}
+
+.g-barres__grille,
+.g-barres__moyenne {
+  position: absolute;
+  left: 0;
+  right: -4px;
+  height: 0;
+  border-top: 1px dashed #e7dfd3;
+  pointer-events: none;
+}
+
+.g-barres__grille--base {
+  border-top-style: solid;
+  border-top-color: var(--border);
+}
+
+.g-barres__moyenne {
+  border-top: 1.5px dashed rgba(107, 98, 87, 0.7);
+  z-index: 2;
+}
+
+.g-barres__col {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.g-barres__col:focus-visible {
+  outline: none;
+  background: rgba(215, 122, 66, 0.1);
+  border-radius: 6px;
+}
+
+.g-barre {
+  width: 100%;
+  max-width: 28px;
+  min-height: 3px;
+  border-radius: 6px 6px 3px 3px;
+  background: #f0d2c6;
+  transform-origin: bottom;
+  animation: g-barre-entree 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transition: height 0.4s cubic-bezier(0.77, 0, 0.175, 1), background 0.2s ease;
+}
+
+.g-barre--haute {
+  background: linear-gradient(#d4603f, #ec9a7c);
+}
+
+.g-barre--choisie {
+  background: #c8472b;
+}
+
+.g-barre-vide {
+  width: 4px;
+  height: 4px;
+  margin-bottom: 1px;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+@keyframes g-barre-entree {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .g-barres__col:not(.actif):hover .g-barre {
+    filter: brightness(0.94);
+  }
+}
+
+.g-barres__col:active .g-barre {
+  transform: scale(0.96);
+  transition-duration: 0.1s;
+}
+
+.g-barres__echelle {
+  position: relative;
+}
+
+.g-barres__echelle span {
+  position: absolute;
+  left: 8px;
+  transform: translateY(50%);
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.g-barres__echelle .g-barres__echelle-moyenne {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.g-barres__axe {
+  display: flex;
+  gap: clamp(3px, 1.2%, 8px);
+  margin-right: 46px;
+  margin-top: 6px;
+  height: 16px;
+}
+
+/* Jours : seulement quand la carte est assez large (ordinateur, tablette). */
+.g-barres {
+  container-type: inline-size;
+}
+
+.g-barres__jours {
+  display: none;
+}
+
+@container (min-width: 520px) {
+  .g-barres__jours {
+    display: flex;
+  }
+
+  .g-barres__jours + .g-barres__axe {
+    margin-top: 2px;
+  }
+}
+
+.g-barres__jours span {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.g-barres__jours span.fort {
+  color: var(--text);
+  font-weight: 800;
+}
+
+.g-barres__axe span {
+  flex: 1;
+  min-width: 0;
+  overflow: visible;
+  white-space: nowrap;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* ---------- Courbe (inflation, prix d'un aliment) ---------- */
+.g-courbe {
+  position: relative;
+  /* Place au-dessus pour la bulle et l'étiquette du plus haut. */
+  padding-top: 26px;
+}
+
+.g-courbe--noms {
+  padding-right: 58px;
+}
+
+.g-courbe__trace {
+  position: relative;
+  height: 150px;
+}
+
+.g-courbe__trace svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.g-courbe__repere {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px solid rgba(26, 26, 26, 0.3);
+  pointer-events: none;
+}
+
+.g-point {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--couleur);
+  border: 2px solid var(--surface);
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.g-point--creux {
+  width: 8px;
+  height: 8px;
+  background: var(--surface);
+  border-color: var(--couleur);
+}
+
+.g-point--france {
+  background: #3e7cb1;
+}
+
+.g-courbe__nom {
+  position: absolute;
+  left: calc(100% + 10px);
+  translate: 0 -50%;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.g-courbe__nom--france {
+  color: #3e7cb1;
+}
+
+.g-courbe__extreme {
+  position: absolute;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.g-courbe__extreme--haut {
+  color: #c8472b;
+}
+
+.g-courbe__extreme--bas {
+  color: #2f6f62;
+}
+
+.g-courbe__zones {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.g-courbe__zones span {
+  flex: 1;
+  cursor: default;
+}
+
+.g-courbe__axe {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.g-courbe__axe span {
+  width: 1.6em;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.g-courbe__axe span:first-child {
+  text-align: left;
+}
+
+.g-courbe__axe span:last-child {
+  text-align: right;
+}
+
+.g-courbe__axe span.fort {
+  font-weight: 800;
+  color: var(--text);
+}
+
+/* Prix d'un aliment : seules les deux extrémités ont une étiquette, posées sans largeur fixe. */
+.g-courbe--marches .g-courbe__axe span {
+  width: auto;
+}
+
+/* ---------- Anneau des rayons ---------- */
+.g-anneau {
+  position: relative;
+  width: 168px;
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+
+.g-anneau svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.g-anneau circle {
+  transition: opacity 0.15s ease, stroke-width 0.15s ease;
+}
+
+.g-anneau__centre {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  padding: 0 28px;
+}
+
+.g-anneau__centre b {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.g-anneau__centre small {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  line-height: 1.2;
+}
+
+/* Liste sous l'anneau : pastille, nom, part et montant en colonnes alignées. */
+.g-rayons__liste {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.g-rayons__liste li {
+  display: grid;
+  grid-template-columns: 10px 1fr auto 76px;
+  align-items: center;
+  column-gap: 10px;
+  min-height: 34px;
+  padding: 0 8px;
+  border-radius: 10px;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.g-rayons__liste li.survole {
+  background: var(--bg);
+}
+
+.g-rayons__liste li.estompe {
+  opacity: 0.45;
+}
+
+.g-rayons__liste i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.g-rayons__liste span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.g-rayons__liste em {
+  font-style: normal;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.g-rayons__liste b {
+  font-size: 0.88rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Mini-courbe des tuiles ---------- */
+.mini-courbe {
+  position: relative;
+  display: block;
+}
+
+.mini-courbe svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.mini-courbe i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid var(--surface);
+  translate: -50% -50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .g-barre,
+  .g-bulle {
+    animation: none;
+  }
+}

@@ -36,8 +36,14 @@ const titreMois = (m) => new Date(m + "-01T00:00:00").toLocaleDateString("fr-FR"
 
 function titreSeau(s, pas) {
   const date = new Date(s.debut + "T00:00:00");
-  if (pas === "semaine") return "Sem. du " + date.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
-  if (pas === "mois") return titreMois(s.debut.slice(0, 7));
+  // Semaine en plage courte : « 14–20 déc. », ou « 28 sept.–4 oct. » quand elle change de mois.
+  if (pas === "semaine") {
+    const fin = new Date(date);
+    fin.setDate(fin.getDate() + 6);
+    const mois = (d) => d.toLocaleDateString("fr-FR", { month: "short" });
+    return date.getMonth() === fin.getMonth() ? `${date.getDate()}–${fin.getDate()} ${mois(fin)}` : `${date.getDate()} ${mois(date)}–${fin.getDate()} ${mois(fin)}`;
+  }
+  if (pas === "mois") return date.toLocaleDateString("fr-FR", { month: "short", year: "numeric" });
   if (pas === "jour") return date.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
   return s.etiquette;
 }
@@ -179,7 +185,6 @@ export default function StatsPage() {
   const [listeOuverte, setListeOuverte] = useState(false);
   const [produit, setProduit] = useState(null);
   const [rayonSurvole, setRayonSurvole] = useState(null);
-  const [axeDepuisZero, setAxeDepuisZero] = useState(false);
   // Ligne France : prix de l'alimentation, ou de tous les produits (alimentation, énergie, services…).
   const [franceTout, setFranceTout] = useState(false);
 
@@ -268,11 +273,7 @@ export default function StatsPage() {
                 <p className="kpi__valeur"><NombreAnime valeur={d.kpi.depense} format={euros} /></p>
                 {d.kpi.variation != null && <p className={"kpi__detail" + sens(d.kpi.variation)}>{signe(d.kpi.variation)} % {comparaison(periode)}</p>}
               </div>
-              <div className="kpi__mini" aria-hidden="true">
-                {d.barres.seaux.slice(-12).map((s) => (
-                  <span key={s.debut} className={s.debut === d.barres.enCours ? "dernier" : undefined} style={{ height: `${(s.total / Math.max(...d.barres.seaux.map((x) => x.total), 1)) * 100}%` }} />
-                ))}
-              </div>
+              <MiniCourbe valeurs={d.barres.seaux.slice(-12).map((s) => s.total)} hausse={d.kpi.variation} className="kpi__courbe kpi__courbe--large" />
             </article>
             <article className="carte kpi" data-flip="kpi-semaine">
               <Filigrane type="semaine" />
@@ -347,10 +348,6 @@ export default function StatsPage() {
               </div>
               <p className="discret">Un mois de courses habituel, aux prix de chaque mois · {d.detailInflation.nbProduits} produits suivis</p>
               <>
-                  <Courbe key={libellePeriode(periode) + enseigne} id="inflation" graduations depuisZero={axeDepuisZero} onDoubleClic={() => setAxeDepuisZero((z) => !z)}
-                    formatAxe={(v) => euros((panier * v) / 100)}
-                    format={(v) => `${euros((panier * v) / 100)} (${signe(Math.round((v - 100) * 10) / 10)} %)`}
-                    points={inflationPoints.map((p) => ({ ...p, valeur: p.indice, national: franceTout ? p.nationalEnsemble : p.national, titre: titreMois(p.mois) }))} />
                   <div className="inflation__legende">
                     <InfoBulle classeBouton={"puce " + (d.kpi.inflation > 0 ? "puce--hausse" : "puce--baisse")} titre="Ce qui fait bouger l’inflation"
                       bouton={<><i className="trait" /> Foyer {signe(d.kpi.inflation)} % ⓘ</>}>
@@ -364,6 +361,9 @@ export default function StatsPage() {
                       </InfoBulle>
                     )}
                   </div>
+                  <Courbe key={libellePeriode(periode) + enseigne} id="inflation" noms={{ serie: "Foyer", national: franceNationale ? "France" : null }}
+                    format={(v) => `${euros((panier * v) / 100)} (${signe(Math.round((v - 100) * 10) / 10)} %)`}
+                    points={inflationPoints.map((p) => ({ ...p, valeur: p.indice, national: franceTout ? p.nationalEnsemble : p.national, titre: titreMois(p.mois) }))} />
               </>
             </section>
             ) : (
@@ -385,14 +385,15 @@ export default function StatsPage() {
               )}
               <section className="carte rayons" data-flip="rayons">
                 <h2>Par rayon</h2>
-                <div className="rayons__corps">
-                  <Anneau parts={d.parRayon} centre={<NombreAnime valeur={totalRayons} format={euros} />} survol={rayonSurvole} onSurvol={setRayonSurvole} />
-                  <ul className="legende legende--liste" onMouseLeave={() => setRayonSurvole(null)}>
-                    {d.parRayon.map((r, i) => (
-                      <li key={r.nom} className={rayonSurvole === i ? "survole" : rayonSurvole !== null ? "estompe" : undefined} onMouseEnter={() => setRayonSurvole(i)}><i style={{ background: couleurRayon(r.nom, i) }} /><span>{r.nom}</span><b>{Math.round((r.total / (totalRayons || 1)) * 100)} %</b></li>
-                    ))}
-                  </ul>
-                </div>
+                <Anneau parts={d.parRayon} centre={<NombreAnime valeur={totalRayons} format={euros} />} sousTitre={libellePeriode(periode)} survol={rayonSurvole} onSurvol={setRayonSurvole} />
+                <ul className="g-rayons__liste" onMouseLeave={() => setRayonSurvole(null)}>
+                  {d.parRayon.map((r, i) => (
+                    <li key={r.nom} className={rayonSurvole === i ? "survole" : rayonSurvole !== null ? "estompe" : undefined}
+                      onPointerEnter={(e) => e.pointerType === "mouse" && setRayonSurvole(i)} onClick={() => setRayonSurvole((s) => (s === i ? null : i))}>
+                      <i style={{ background: couleurRayon(r.nom, i) }} /><span>{r.nom}</span><em>{Math.round((r.total / (totalRayons || 1)) * 100)} %</em><b>{euros(r.total)}</b>
+                    </li>
+                  ))}
+                </ul>
               </section>
             </div>
           </div>
@@ -401,15 +402,14 @@ export default function StatsPage() {
 
           <section className="carte depenses" data-flip="depenses">
             <h2>Dépenses</h2>
-            <Barres {...d.barres} seaux={d.barres.seaux.map((s) => ({ ...s, titre: titreSeau(s, d.barres.pas) }))} euros={euros} />
+            <Barres {...d.barres} seaux={d.barres.seaux.map((s) => ({ ...s, titre: titreSeau(s, d.barres.pas) }))} euros={euros} signe={signe} />
             {d.semaineMax && (
               <div className="semaine-max">
-                <p><span className="fleche" aria-hidden="true">↑</span> Sem. du {new Date(d.semaineMax.debut + "T00:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" })} <b>{euros(d.semaineMax.total)}</b></p>
-                <div className="semaine-max__causes">
-                  <svg className="semaine-max__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="a fait monter">
-                    <path d="M3 17l6-6 4 4 8-8" />
-                    <path d="M15 7h6v6" />
-                  </svg>
+                <p className="semaine-max__titre">
+                  <span>Semaine la plus chère · <time>{titreSeau(d.semaineMax, "semaine")}</time></span>
+                  <b>{euros(d.semaineMax.total)}</b>
+                </p>
+                <div className="semaine-max__causes" aria-label="Ce qui l’a fait monter">
                   {d.semaineMax.causes.map((c) =>
                     c.semaine != null ? (
                       <InfoBulle key={c.nom} classeBouton="puce puce--hausse cause" titre={c.nom} bouton={<>{c.nom} +{euros(c.ecart)}</>}>

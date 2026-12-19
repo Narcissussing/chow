@@ -234,44 +234,88 @@ main:has(.home-links) .hero {
   font-weight: 600;
 }
 
+.accueil-semaines__titre {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.accueil-semaines__titre b {
+  color: var(--accent);
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
 .accueil-semaines {
+  position: relative;
   flex: 1;
   display: flex;
-  align-items: stretch;
+  align-items: flex-end;
   gap: 10px;
-  min-height: 150px;
+  min-height: 120px;
+  max-height: 150px;
+  margin-top: 6px;
 }
 
 .accueil-semaine {
   flex: 1;
+  height: 100%;
   display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 4px;
-}
-
-.accueil-semaine__montant {
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  white-space: nowrap;
+  align-items: flex-end;
 }
 
 .accueil-semaine__barre {
   width: 100%;
   min-height: 3px;
-  max-height: 110px;
-  border-radius: 6px 6px 3px 3px;
-  background: linear-gradient(#f4b79a, #f6c9a88c);
+  border-radius: 7px 7px 3px 3px;
+  background: #e6ddcf;
+  transform-origin: bottom;
+  animation: accueil-barre 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.accueil-semaine__barre.haute {
+  background: #ecb7a6;
 }
 
 .accueil-semaine__barre.actuelle {
-  background: linear-gradient(#f08a5d, var(--accent));
+  background: var(--accent);
 }
 
-.accueil-semaine__date {
+@keyframes accueil-barre {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.accueil-semaines__moyenne {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1.5px dashed rgba(107, 98, 87, 0.7);
+  z-index: 1;
+}
+
+.accueil-semaines__axe {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
   font-size: 0.72rem;
+  font-weight: 500;
   color: var(--text-muted);
+}
+
+.accueil-semaines__axe b {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accueil-semaine__barre {
+    animation: none;
+  }
 }
 
 .accueil-verifier {
@@ -350,11 +394,6 @@ main:has(.home-links) .hero {
 
   .accueil-semaines {
     gap: 6px;
-    min-height: 120px;
-  }
-
-  .accueil-semaine__montant {
-    font-size: 0.6rem;
   }
 }
 

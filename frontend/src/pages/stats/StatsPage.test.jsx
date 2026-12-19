@@ -119,15 +119,15 @@ test("Stats : KPIs, estimation, inflation, prix et semaine la plus chère", asyn
   expect(screen.getByRole("dialog", { name: "Ligne France" })).toHaveTextContent("plus vite que la moyenne (+1,4 pt)");
   fireEvent.click(document.body);
   await waitFor(() => expect(screen.queryByRole("dialog", { name: "Ligne France" })).not.toBeInTheDocument());
-  const axe = () => [...document.querySelectorAll(".courbe__graduation")].map((g) => g.textContent);
-  const axeAlimentation = axe();
+  // Option A : chaque ligne porte son nom en bout de courbe, pas de graduations.
+  const inflation = document.querySelector(".inflation");
+  expect(within(inflation).getByText("Foyer", { selector: ".g-courbe__nom" })).toBeInTheDocument();
+  expect(within(inflation).getByText("France", { selector: ".g-courbe__nom" })).toBeInTheDocument();
+  const traceFrance = () => inflation.querySelector("path[stroke='#3e7cb1']").getAttribute("d");
+  const franceAlimentation = traceFrance();
   fireEvent.click(screen.getByRole("button", { name: "Tout" }));
   expect(screen.getByText(/🇫🇷 \+0,3 %/)).toBeInTheDocument();
-  await waitFor(() => expect(axe()).not.toEqual(axeAlimentation));
-  fireEvent.doubleClick(document.querySelector(".inflation .courbe"));
-  expect(await screen.findByText("0 €", {}, { timeout: 2000 })).toHaveClass("courbe__graduation");
-  fireEvent.doubleClick(document.querySelector(".inflation .courbe"));
-  await waitFor(() => expect(screen.queryByText("0 €")).not.toBeInTheDocument(), { timeout: 2000 });
+  expect(traceFrance()).not.toEqual(franceAlimentation);
   expect(screen.getByText("Tomate")).toBeInTheDocument();
   expect(screen.getByText("Steak haché +24 €", { exact: false })).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: /Steak haché \+24 €/ }));
@@ -135,7 +135,6 @@ test("Stats : KPIs, estimation, inflation, prix et semaine la plus chère", asyn
   fireEvent.keyDown(document, { key: "Escape" });
   await waitFor(() => expect(screen.queryByRole("dialog", { name: "Steak haché" })).not.toBeInTheDocument());
   expect(screen.getByText(/42 produits suivis/)).toBeInTheDocument();
-  expect([...document.querySelectorAll(".courbe__graduation")].every((g) => g.textContent.endsWith("€"))).toBe(true);
   fireEvent.click(screen.getByText(/Foyer \+4,1 %/));
   expect(screen.getByRole("dialog", { name: "Ce qui fait bouger l’inflation" })).toHaveTextContent("Ont le plus monté");
   expect(screen.getByText("Leclerc 79 %")).toBeInTheDocument();
@@ -337,4 +336,17 @@ test("Tickets : un toucher sur la date ouvre le calendrier, la plage choisie rem
   fireEvent.click(jours[2]);
   await waitFor(() => expect(requetes.some((u) => typeof u === "string" && u.includes("periode=dates") && u.includes("debut=" + jours[0].dataset.jour) && u.includes("fin=" + jours[2].dataset.jour))).toBe(true));
   expect(within(feuille).getByRole("button", { name: "Semaine" })).toHaveAttribute("aria-pressed", "false");
+});
+
+test("Dépenses : la barre choisie donne sa valeur en en-tête, toucher une autre barre la remplace", async () => {
+  ouvrirStats();
+  await passerEnAnnee();
+  const depenses = await waitFor(() => document.querySelector(".depenses"));
+  const entete = () => depenses.querySelector(".g-entete").textContent;
+  expect(entete()).toContain("412 €");
+  expect(entete()).toContain("Plus gros mois");
+  fireEvent.click(within(depenses).getByRole("button", { name: /298 €/ }));
+  expect(entete()).toContain("298 €");
+  expect(entete()).toContain("−7 % vs moy.");
+  expect(depenses.querySelectorAll(".g-bulle")).toHaveLength(1);
 });

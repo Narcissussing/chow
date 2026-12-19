@@ -6,6 +6,63 @@
   font-size: 0.95rem;
 }
 
+/* Magasin choisi : le sac passe à l'or de l'app ; la bulle « +n », or elle aussi, passe au rouge pour s'en détacher. */
+.hero__badge--courses::before {
+  transition: background-color 0.3s ease;
+}
+
+.hero__badge--courses.magasin-choisi::before {
+  background-color: var(--accent-2);
+}
+
+.hero__badge--courses.magasin-choisi .badge-ajout {
+  background: var(--accent);
+}
+
+/* Total de toute la liste (« /18 » au pied du sac, « /88 » au pied de la fourchette) : même pastille, même coin.
+   Elle déborde de 11 px à droite et de 7 px en bas ; la hauteur de l'en-tête ne bouge pas. */
+.puce-total {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  translate: calc(100% - 11px) calc(100% - 7px);
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 1px 4px rgba(60, 40, 20, 0.16);
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.3;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.puce-total.cache {
+  opacity: 0;
+  transform: scale(0.95) translateY(3px);
+  transition-duration: 0.18s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .puce-total,
+  .puce-total.cache {
+    transform: none;
+    transition: opacity 0.15s ease;
+  }
+}
+
+.titre-page .hero__badge--courses .puce-total {
+  font-size: 0.66rem;
+  line-height: 1.3;
+}
+
 .badge-shake {
   animation: badgeSacShake 0.4s ease;
 }
@@ -662,10 +719,18 @@ body.mode-magasin .course-item__shop-slot {
   border-radius: 999px;
   background: #f3e3dc;
   color: var(--accent);
+  transition: background-color 0.3s ease, color 0.3s ease, padding 0.3s ease;
   font-size: 0.78rem;
   font-weight: 600;
   white-space: nowrap;
   animation: fadeIn 0.3s ease;
+}
+
+/* Magasin choisi : la fourchette prend l'or du sac, avec un peu de place à droite pour sa pastille « /88 ». */
+.courses-fourchette.magasin-choisi {
+  padding-right: 12px;
+  background: #fbefd6;
+  color: #8a5a0e;
 }
 
 .courses-fourchette::before {

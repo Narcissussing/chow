@@ -105,7 +105,7 @@ function Courses({ donnees }) {
   const [items, setItems] = useState(() => trier(donnees.courses.map(preparer), "nom"));
   const [magasin, setMagasin] = useLocalStorage("modeMagasin", (v) => v === "true");
   // Magasin choisi par deux touchers sur le caddie, en mode magasin ou non ; sans choix = tous les magasins.
-  // Seuls ses articles restent (et ceux sans magasin connu), et la fourchette ne compte que ses prix.
+  // Seuls ses articles restent (et ceux sans magasin connu) : le sac et la fourchette ne comptent qu'eux, le total de la liste suit en petit.
   const [enseigne, setEnseigne] = useLocalStorage("magasinCourses", (v) => v || "tous");
   const enseigneActive = enseigne !== "tous" ? enseigne : null;
   const enseigneActuelle = useRef(enseigneActive);
@@ -157,8 +157,10 @@ function Courses({ donnees }) {
   useEffect(() => {
     const controleur = new AbortController();
     const minuteur = setTimeout(() => {
-      api("/courses/estimation" + (enseigneActive ? "?magasin=" + encodeURIComponent(enseigneActive) : ""), { signal: controleur.signal })
-        .then(({ donnees: e }) => setEstimation(e))
+      const lire = (m) => api("/courses/estimation" + (m ? "?magasin=" + encodeURIComponent(m) : ""), { signal: controleur.signal });
+      // Magasin choisi : sa fourchette en titre, et celle de toute la liste pour le détail.
+      Promise.all([lire(enseigneActive), enseigneActive ? lire(null) : null])
+        .then(([{ donnees: e }, tout]) => setEstimation({ ...e, enseigne: enseigneActive, toute: tout?.donnees ?? null }))
         .catch(() => {});
     }, 400);
     return () => {
@@ -189,6 +191,19 @@ function Courses({ donnees }) {
       controleur.abort();
     };
   }, [listeIds, magasin]);
+  // Magasin choisi pendant la tournée : ce qui a été coché avant, sans magasin, lui est attribué (tout de suite à
+  // l'écran, puis par le serveur) ; il reste ainsi au chariot de ce magasin, et seulement de celui-là.
+  const attributionEnCours = useRef(false);
+  useEffect(() => {
+    if (!enseigneActive || !panier?.tournee || attributionEnCours.current) return;
+    if (!panier.lignes.some((l) => l.achete && !l.enseigne)) return;
+    attributionEnCours.current = true;
+    setPanier((p) => p && { ...p, lignes: p.lignes.map((l) => (l.achete && !l.enseigne ? { ...l, enseigne: enseigneActive } : l)) });
+    api("/courses/tournee/enseigne", { method: "POST", body: { enseigne: enseigneActive } })
+      .then(({ donnees: r }) => r?.panier && setPanier(r.panier))
+      .catch(() => {})
+      .finally(() => (attributionEnCours.current = false));
+  }, [panier, enseigneActive]);
   // Le mode magasin ouvre la tournée (aucun effet si elle l'est déjà) ; restée ouverte après minuit, elle est terminée
   // par le serveur et la page sort du mode magasin.
   useEffect(() => {
@@ -286,7 +301,13 @@ function Courses({ donnees }) {
       }, 350);
     }, ici.length ? debut + (ici.length - 1) * ECART + 450 + HALO : debut);
   }
-  const nombreAffiche = items.length - aReveler;
+  // Magasin choisi : le sac compte ses articles, le total de la liste suit en petit.
+  const nombreAffiche = (enseigneActive ? items.filter(estIciMaintenant).length : items.length) - aReveler;
+  const totalListe = enseigneActive ? items.length - aReveler : null;
+  // La pastille garde son dernier chiffre le temps de sortir quand on revient à tous les magasins.
+  const totalVisible = totalListe != null && totalListe !== nombreAffiche;
+  const dernierTotal = useRef(0);
+  if (totalVisible) dernierTotal.current = totalListe;
 
   // En mode magasin, la liste est relue toutes les 15 s : un article ajouté depuis l'autre téléphone arrive tout seul.
   const appliquerListeRef = useRef(appliquerListe);
@@ -366,13 +387,16 @@ function Courses({ donnees }) {
   const badgeCourses = (
     <div
       ref={badge}
-      className={"hero__badge hero__badge--courses" + (badgeEnBarre ? " badge-courses-toolbar" : "")}
+      className={"hero__badge hero__badge--courses" + (badgeEnBarre ? " badge-courses-toolbar" : "") + (enseigneActive ? " magasin-choisi" : "")}
       id="badgeCoursesContainer"
       style={badgeEnBarre ? { width: tailleBadge + "px", height: tailleBadge + "px", paddingBottom: ((tailleBadge * 8) / 65).toFixed(1) + "px" } : undefined}
     >
       <span id="badgeNbCourses" ref={nombreBadge}>
         {nombreAffiche}
       </span>
+      <small className={"puce-total" + (totalVisible ? "" : " cache")} aria-hidden={!totalVisible} aria-label={`sur ${dernierTotal.current} dans la liste`}>
+        /{dernierTotal.current}
+      </small>
       {aReveler > 0 && !annonce && (
         <span key={aReveler} className={"badge-ajout" + (fusion ? " fusion" : "")} aria-live="polite">
           +{aReveler}
@@ -781,7 +805,7 @@ function Courses({ donnees }) {
         <div className="courses-entete-pile">
           <div className={"courses-titre" + (magasin ? " cache" : "")} aria-hidden={magasin}>
             <h1>Courses</h1>
-            {estimation && items.length > 0 && estimation.haut > 0 && <EstimationCourses estimation={estimation} />}
+            {estimation && items.length > 0 && estimation.haut > 0 && <EstimationCourses estimation={estimation} magasinChoisi={!!enseigneActive} />}
           </div>
           <div className={"courses-panier-zone" + (magasin ? "" : " cache")} aria-hidden={!magasin}>
             {panier && <PanierMagasin lignes={lignesPanier} onTerminer={terminerTournee} />}
@@ -873,6 +897,7 @@ function Courses({ donnees }) {
             champ={champAjout}
             aliments={donnees.aliments}
             articles={donnees.articles}
+            dansLaListe={items}
             onChoisir={choisirSuggestion}
             onAjouterTexte={(texte) => ajouterArticle(null, texte)}
             ponctuel={modePonctuel}

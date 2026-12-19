@@ -210,25 +210,6 @@
   color: var(--text-muted);
 }
 
-.kpi__mini {
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  height: 44px;
-  flex-shrink: 0;
-}
-
-.kpi__mini span {
-  width: 8px;
-  min-height: 3px;
-  border-radius: 2px;
-  background: #e8c9bd;
-}
-
-.kpi__mini span.dernier {
-  background: var(--rouge);
-}
-
 /* Par magasin */
 .magasin-bande {
   display: flex;
@@ -266,49 +247,6 @@
   vertical-align: -1px;
 }
 
-.legende--liste {
-  flex-direction: column;
-  flex-wrap: nowrap;
-  list-style: none;
-  gap: 10px;
-  font-size: 0.85rem;
-  color: var(--text);
-}
-
-.legende--liste li {
-  display: flex;
-  align-items: center;
-  transition: opacity 0.15s;
-  cursor: default;
-}
-
-.legende--liste li.survole {
-  font-weight: 600;
-}
-
-.legende--liste li.estompe {
-  opacity: 0.45;
-}
-
-.anneau__centre small {
-  font-size: 0.7rem;
-  font-weight: 500;
-  color: var(--text-muted);
-}
-
-.anneau__centre > span {
-  text-align: center;
-  line-height: 1.2;
-}
-
-.legende--liste span {
-  flex: 1;
-}
-
-.legende--liste b {
-  font-weight: 500;
-}
-
 /* Grille ordinateur : Inflation | Courses + Par rayon */
 .stats__grille {
   display: grid;
@@ -328,100 +266,6 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-.inflation .courbe svg {
-  height: 300px;
-}
-
-.courbe {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-}
-
-.courbe__trace {
-  position: relative;
-}
-
-.courbe svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  min-height: 110px;
-}
-
-/* Zones invisibles, une par mois, qui captent le survol. */
-.courbe__zones {
-  position: absolute;
-  inset: 0;
-  display: flex;
-}
-
-.courbe__zones span {
-  flex: 1;
-}
-
-.courbe__repere {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  border-left: 1.5px dashed #cfc5b6;
-  pointer-events: none;
-}
-
-.courbe__point--baisse {
-  background: var(--vert) !important;
-  box-shadow: 0 0 0 5px rgba(47, 111, 98, 0.18) !important;
-}
-
-/* Bulle de survol, partagée par la courbe et les barres. */
-.bulle {
-  position: absolute;
-  z-index: 5;
-  transform: translate(-50%, calc(-100% - 12px));
-  padding: 5px 10px;
-  border-radius: 8px;
-  background: #1a1a1a;
-  color: #fff;
-  font-size: 0.75rem;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-.bulle b {
-  font-weight: 700;
-}
-
-.courbe__point {
-  pointer-events: none;
-  transition: left 0.12s, top 0.12s;
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  margin: -5px 0 0 -5px;
-  border-radius: 50%;
-  background: var(--rouge);
-  border: 2px solid var(--surface);
-  box-shadow: 0 0 0 5px rgba(200, 71, 43, 0.18);
-}
-
-.axe {
-  display: flex;
-  justify-content: space-between;
-  padding-top: 6px;
-  font-size: 0.7rem;
-  color: var(--text-muted);
-}
-
-.axe--fort {
-  color: var(--text);
-  font-weight: 600;
-}
-
-.axe--selection {
-  color: var(--rouge);
-  font-weight: 700;
 }
 
 .puce {
@@ -502,36 +346,6 @@
 }
 
 /* Par rayon */
-.rayons__corps {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-  margin-top: 14px;
-}
-
-.rayons__corps .legende--liste {
-  width: 100%;
-}
-
-.anneau {
-  position: relative;
-  width: 150px;
-  height: 150px;
-}
-
-.anneau svg {
-  transform: rotate(-90deg) scaleY(-1);
-}
-
-.anneau__centre {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-weight: 700;
-  font-size: 1.05rem;
-}
 
 /* Les prix */
 .prix__entete {
@@ -663,136 +477,6 @@
   gap: 14px;
 }
 
-.barres__zone {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  gap: 12px;
-  height: 160px;
-}
-
-.barre-col {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 4px;
-}
-
-.barre-col {
-  position: relative;
-  cursor: default;
-}
-
-.bulle--barre {
-  display: none;
-  top: 0;
-  left: 50%;
-}
-
-.barre-col:hover .bulle--barre {
-  display: block;
-}
-
-.barre-col:hover .barre {
-  filter: brightness(0.92) saturate(1.2);
-  transform: scaleY(1.03);
-  transform-origin: bottom;
-}
-
-.barre {
-  transition: filter 0.15s, transform 0.15s;
-}
-
-/* Montant discret au-dessus de chaque barre ; plus marqué sur la période choisie. */
-.barre__montant {
-  font-size: 0.68rem;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
-.barre-col.barre--selection .barre__montant {
-  color: var(--rouge);
-  font-weight: 700;
-}
-
-.barre {
-  width: 100%;
-  min-height: 2px;
-  border-radius: 7px 7px 3px 3px;
-}
-
-.barre.barre--selection {
-  background: linear-gradient(#f08a5d, var(--rouge));
-}
-
-.barre.barre--en-cours {
-  background: #fdefe6;
-  outline: 1.5px dashed #e76f51;
-  outline-offset: -1.5px;
-}
-
-.barres__moyenne {
-  position: absolute;
-  left: 0;
-  right: 0;
-  border-top: 1.5px dotted #6b6257;
-  pointer-events: none;
-}
-
-.axe--barres {
-  gap: 12px;
-}
-
-.axe--barres span {
-  flex: 1;
-  text-align: center;
-}
-
-.barres__legende {
-  text-align: right;
-  font-size: 0.72rem;
-  color: var(--text-muted);
-}
-
-.tirets {
-  display: inline-block;
-  width: 16px;
-  border-top: 1.5px dotted #6b6257;
-  vertical-align: middle;
-}
-
-.semaine-max {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: #f6f1ea;
-  font-size: 0.88rem;
-}
-
-.semaine-max b {
-  margin-left: 6px;
-  font-size: 1rem;
-}
-
-.fleche {
-  color: var(--rouge);
-  margin-right: 6px;
-}
-
-.semaine-max__causes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
 /* Fiche produit : panneau à droite sur ordinateur */
 .fiche-fond {
   position: fixed;
@@ -876,10 +560,6 @@
 .fiche__prix .puce {
   margin-left: auto;
   align-self: center;
-}
-
-.fiche .courbe svg {
-  height: 150px;
 }
 
 .fiche__colonnes {
@@ -1021,17 +701,6 @@
     flex: none;
   }
 
-  .rayons__corps {
-    flex-direction: row;
-    gap: 16px;
-  }
-
-  .anneau {
-    width: 120px;
-    height: 120px;
-    flex-shrink: 0;
-  }
-
   .prix__entete {
     flex-wrap: wrap;
   }
@@ -1048,19 +717,6 @@
 
   .prix__valeur {
     min-width: 0;
-  }
-
-  .barres__zone {
-    gap: 4px;
-    height: 140px;
-  }
-
-  .barre__montant {
-    font-size: 0.55rem;
-  }
-
-  .axe--barres {
-    gap: 6px;
   }
 
   /* Fiche : feuille qui monte du bas */
@@ -1151,10 +807,6 @@
   }
 }
 
-.semaine-max__causes {
-  align-items: center;
-}
-
 .kpi__detail.hausse {
   color: #b8452c;
 }
@@ -1175,32 +827,60 @@
   .kpi .kpi__courbe {
     display: none;
   }
+
+  /* Dépensé, tuile large : sa courbe reste. */
+  .kpi .kpi__courbe--large {
+    display: block;
+    max-width: 110px;
+    height: 32px;
+  }
 }
 
-.semaine-max__icone {
-  width: 18px;
-  height: 18px;
-  color: var(--rouge);
+/* Puces Foyer / France au-dessus de la courbe, comme une légende d'en-tête. */
+.inflation .inflation__legende {
+  margin: 4px 0 6px;
 }
 
-/* Graduations de la courbe d'inflation, à gauche */
-.courbe--graduee .courbe__trace {
-  margin-left: 46px;
+/* Semaine la plus chère : titre et montant sur une ligne, puces des causes dessous. */
+.semaine-max {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--bg);
 }
 
-.courbe--graduee .axe {
-  margin-left: 46px;
+.semaine-max__titre {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
 }
 
-.courbe__graduation {
-  position: absolute;
-  left: -46px;
-  width: 40px;
+.semaine-max__titre time,
+.semaine-max__titre b {
   white-space: nowrap;
-  transform: translateY(-50%);
-  text-align: right;
-  font-size: 0.68rem;
-  color: var(--text-muted);
+}
+
+.semaine-max__titre b {
+  font-size: 1.05rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.semaine-max__causes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.semaine-max__causes:empty {
+  display: none;
 }
 
 .inflation__legende {
@@ -1224,10 +904,6 @@
 
 .trait--pointille {
   border-top: 2px dashed #3e7cb1;
-}
-
-.inflation .courbe {
-  user-select: none;
 }
 
 button.puce {
@@ -1442,28 +1118,15 @@ button.puce {
 }
 
 /* ——— Animations (désactivées si le système demande moins de mouvement) ——— */
-.barre {
-  transition: height 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.15s, transform 0.15s;
-}
 
-.anneau circle {
-  transition: stroke-dasharray 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), stroke-dashoffset 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.15s, stroke-width 0.15s !important;
-}
-
-.pile span,
-.kpi__mini span {
+.pile span {
   transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.inflation .courbe {
-  animation: apparaitre 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .prix__entree {
   animation: apparaitre 0.3s ease both;
 }
 
-.semaine-max,
 .puce,
 .mouvement {
   animation: apparaitre 0.35s ease both;
@@ -1491,20 +1154,11 @@ button.puce {
   cursor: default;
 }
 
-}
 
-}
 
-}
-
-}
-
-}
 
 /* Bulle des puces plus compacte */
-}
 
-}
 
 /* Bascule de la ligne France : alimentation / tout */
 .bascule-france {
@@ -1552,28 +1206,6 @@ button.puce {
 /* Bas alignés : Par rayon remplit la colonne de droite, la courbe d'inflation l'espace libre à gauche. */
 .stats__colonne .rayons {
   flex: 1;
-}
-
-.stats__grille .inflation .courbe {
-  flex: 1;
-  min-height: 300px;
-}
-
-.stats__grille .inflation .courbe__trace {
-  flex: 1;
-  display: flex;
-}
-
-.stats__grille .inflation .courbe svg {
-  height: auto;
-  min-height: 280px;
-}
-
-@media (max-width: 860px) {
-  .stats__grille .inflation .courbe,
-  .stats__grille .inflation .courbe svg {
-    min-height: 200px;
-  }
 }
 
 /* Fond teinté de chaque KPI, assorti à son filigrane */
@@ -1628,10 +1260,6 @@ button.puce {
 
 @media (max-width: 860px) {
   /* Bulles des graphiques : jamais plus larges que l'écran */
-  .bulle {
-    max-width: calc(100vw - 48px);
-    white-space: normal;
-  }
 }
 
 /* Bulle ouverte : au-dessus du fond assombri (FondModal, z-index 999) */
@@ -1790,16 +1418,6 @@ button.puce {
   }
 
   /* Bulles des barres aux bords : collées au bord au lieu de déborder */
-  .barre-col:first-child .bulle--barre {
-    left: 0;
-    transform: translateY(calc(-100% - 12px));
-  }
-
-  .barre-col:last-child .bulle--barre {
-    left: auto;
-    right: 0;
-    transform: translateY(calc(-100% - 12px));
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1810,46 +1428,6 @@ button.puce {
 }
 
 /* Sous les Dépenses sur téléphone : la semaine sur une ligne, les causes sur une seule rangée qui défile au doigt */
-@media (max-width: 860px) {
-  .semaine-max {
-    flex-direction: column;
-    align-items: stretch;
-    flex-wrap: nowrap;
-    gap: 8px;
-    padding: 10px 0 10px 14px;
-  }
-
-  .semaine-max > p {
-    display: flex;
-    align-items: baseline;
-    padding-right: 14px;
-    white-space: nowrap;
-  }
-
-  .semaine-max > p b {
-    margin-left: auto;
-  }
-
-  .semaine-max__causes {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-    padding-right: 14px;
-    -webkit-mask-image: linear-gradient(to right, #000 85%, transparent);
-    mask-image: linear-gradient(to right, #000 85%, transparent);
-  }
-
-  .semaine-max__causes::-webkit-scrollbar {
-    display: none;
-  }
-
-  .semaine-max__causes > * {
-    flex-shrink: 0;
-    scroll-snap-align: start;
-    white-space: nowrap;
-  }
-}
 
 /* Fiche : achats dans la période choisie */
 .fiche__periode {

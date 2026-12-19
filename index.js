@@ -704,13 +704,17 @@ async function estimerCourses(req) {
         `SELECT DISTINCT ON (COALESCE(c.food_id, 'a:' || c.article_id, 'c:' || c.id))
                 c.food_id, c.article_id, COALESCE(f.nom, ar.nom, c.nom_libre) AS nom,
                 CASE WHEN c.article_id IS NULL THEN COALESCE(f.emoji, '🆕') END AS emoji,
-                COALESCE(f.prix_habituel, ar.prix_habituel) AS prix_habituel, m.famille_id
+                COALESCE(f.prix_habituel, ar.prix_habituel) AS prix_habituel, m.famille_id,
+                COALESCE(h.magasins, '{}') AS magasins
          FROM chow.courses c
          LEFT JOIN chow.aliments f ON f.id = c.food_id
          LEFT JOIN achats.articles ar ON ar.id = c.article_id
          LEFT JOIN (${ARTICLES_MAISON}) m ON m.id = c.article_id
+         LEFT JOIN chow.v_magasins_habituels h ON h.article_id = COALESCE(c.article_id, f.article_id)
          WHERE c.achete = false`
-    )).rows;
+    )).rows
+        // Magasin choisi : ses articles et ceux sans magasin connu, comme la liste de la page.
+        .filter((l) => !magasin || !l.magasins.length || l.magasins.includes(magasin));
     const passagesParAliment = await passagesDesAliments(lignes.filter((l) => l.food_id).map((l) => l.food_id));
     const maison = await prixArticlesMaison(lignes.filter((l) => l.article_id).map((l) => l.article_id));
 
@@ -789,6 +793,24 @@ app.post("/api/courses/tournee/commencer", async (req, res) => {
     try {
         if (await terminerTourneeDeLaVeille()) return res.json({ succes: true, termineeAMinuit: true });
         await db.query("INSERT INTO chow.tournees DEFAULT VALUES ON CONFLICT DO NOTHING");
+        res.json({ succes: true, panier: await chargerPanier() });
+    } catch (err) {
+        console.log("ERREUR:", err.message);
+        res.status(500).json({ erreur: err.message });
+    }
+});
+
+// Magasin choisi pendant la tournée : ce qui a été coché avant, sans magasin, lui revient (panier et magasins habituels).
+app.post("/api/courses/tournee/enseigne", async (req, res) => {
+    try {
+        const enseigne = req.body?.enseigne;
+        if (!ENSEIGNES.includes(enseigne)) return res.status(400).json({ erreur: "Magasin inconnu." });
+        await db.query(
+            `UPDATE chow.courses c SET enseigne = $1
+             FROM chow.tournees t
+             WHERE t.fin IS NULL AND c.achete = true AND c.enseigne IS NULL AND c.date_achat >= t.debut`,
+            [enseigne]
+        );
         res.json({ succes: true, panier: await chargerPanier() });
     } catch (err) {
         console.log("ERREUR:", err.message);

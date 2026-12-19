@@ -23,7 +23,7 @@ let requetes;
 function ouvrirCourses(surcharges = {}, { courses = COURSES, preset = [] } = {}) {
   requetes = [];
   const noter = (chemin, reponse) => (options) => {
-    requetes.push({ chemin, corps: JSON.parse(options.body) });
+    requetes.push({ chemin, corps: options.body ? JSON.parse(options.body) : null });
     return typeof reponse === "function" ? reponse(options) : reponse;
   };
   const reponses = {
@@ -55,6 +55,8 @@ function ouvrirCourses(surcharges = {}, { courses = COURSES, preset = [] } = {})
 
 const attendrePage = () => screen.findByText("Fait maison 🏠");
 const carte = (nom) => [...document.querySelectorAll(".course-item")].find((c) => c.querySelector(".course-nom").textContent.includes(nom));
+// Ligne de résultat du panneau d'ajout dont le nom correspond (le texte tapé y est surligné dans un <mark>).
+const suggestion = (motif) => [...document.querySelectorAll("#listeAlimentsCourses li:not([hidden])")].find((li) => motif.test(li.querySelector(".suggestion__nom").textContent));
 const ordreListe = () => [...document.getElementById("listeCourses").children].map((e) => (e.classList.contains("course-categorie-entete") ? "#" + e.textContent : e.id || e.querySelector(".course-nom").textContent.trim()));
 function choisirTri(libelle) {
   fireEvent.click(document.querySelector(".sort-wrapper .custom-select__button"));
@@ -107,7 +109,7 @@ test("ajout en tri par catégorie : l'article va sous son propre en-tête (corre
   choisirTri("Catégorie");
   fireEvent.click(document.getElementById("btnToggleAjoutCourse"));
   fireEvent.change(document.getElementById("rechercheAlimentCourses"), { target: { value: "pomme" } });
-  await act(async () => fireEvent.click(within(document.getElementById("listeAlimentsCourses")).getByText(/Pomme/)));
+  await act(async () => fireEvent.click(suggestion(/Pomme/)));
   expect(ordreListe()).toEqual(["#Féculents", "🍚 Riz", "#Fruits", "🍎 Pomme", "#Laitiers", "🥛 Lait", "#Autres", "🆕 Puck", "panneauAjoutCourse"]);
   expect(document.getElementById("badgeNbCourses")).toHaveTextContent("4");
   expect(document.getElementById("badgeNbCourses")).toHaveClass("badge-pop");
@@ -135,10 +137,28 @@ test("panneau : texte inconnu → pastille New et + dans le champ ; Entrée = ar
 
   fireEvent.click(document.getElementById("btnToggleAjoutCourse"));
   fireEvent.change(document.getElementById("rechercheAlimentCourses"), { target: { value: "lait" } });
-  fireEvent.click(within(document.getElementById("listeAlimentsCourses")).getByText(/Lait/));
+  fireEvent.click(suggestion(/Lait/));
   expect(toasts).toEqual(["Déjà dans la liste de courses."]);
   expect(requetes).toHaveLength(1);
   desabonner();
+});
+
+test("panneau : déjà dans la liste = coche et « Dans la liste » ; Entrée ajoute le résultat en surbrillance", async () => {
+  ouvrirCourses();
+  await attendrePage();
+  fireEvent.click(document.getElementById("btnToggleAjoutCourse"));
+  const champ = document.getElementById("rechercheAlimentCourses");
+  fireEvent.change(champ, { target: { value: "lait" } });
+  const lait = suggestion(/Lait/);
+  expect(lait).toHaveClass("deja");
+  expect(within(lait).getByText("Dans la liste")).toBeInTheDocument();
+  expect(within(lait).getByLabelText("Déjà dans la liste")).toBeInTheDocument();
+  expect(lait.querySelector("mark")).toHaveTextContent("Lait");
+  fireEvent.change(champ, { target: { value: "pom" } });
+  expect(suggestion(/Pomme/)).toHaveClass("surbrillance");
+  expect(suggestion(/Pomme/)).not.toHaveClass("deja");
+  await act(async () => fireEvent.keyDown(champ, { key: "Enter" }));
+  expect(requetes).toContainEqual({ chemin: "/courses/ajouter", corps: { idAliment: "pomme", rechercheAliment: null } });
 });
 
 test("armement : premier tap arme sans acheter ; zones exclues ; clic ailleurs désarme", async () => {
@@ -368,7 +388,7 @@ test("ajout : son propre article n'est pas signalé ; une réponse plus ancienne
   fireEvent.click([...carte("Riz").querySelectorAll(".suggestion")].find((b) => b.textContent === "+2"));
   fireEvent.click(document.getElementById("btnToggleAjoutCourse"));
   fireEvent.change(document.getElementById("rechercheAlimentCourses"), { target: { value: "pomme" } });
-  await act(async () => fireEvent.click(within(document.getElementById("listeAlimentsCourses")).getByText(/Pomme/)));
+  await act(async () => fireEvent.click(suggestion(/Pomme/)));
   expect(carte("Pomme")).not.toHaveClass("mise-en-avant");
   expect(toasts.some((t) => t.includes("entre-temps"))).toBe(false);
   await act(async () => liberer());
@@ -482,7 +502,7 @@ test("liste vide : le caddie s'efface quand on ouvre le panneau, et une suggesti
   fireEvent.click(document.getElementById("btnToggleAjoutCourse"));
   expect(document.querySelector(".courses-vide")).toBeNull();
   fireEvent.change(document.getElementById("rechercheAlimentCourses"), { target: { value: "pom" } });
-  await act(async () => fireEvent.click(within(document.getElementById("listeAlimentsCourses")).getByText(/Pomme/)));
+  await act(async () => fireEvent.click(suggestion(/Pomme/)));
   expect(requetes).toContainEqual({ chemin: "/courses/ajouter", corps: { idAliment: "pomme", rechercheAliment: null } });
 });
 
@@ -491,9 +511,9 @@ test("panneau : un article de la maison (shampoing) se trouve et s'ajoute avec s
   await attendrePage();
   fireEvent.click(document.getElementById("btnToggleAjoutCourse"));
   fireEvent.change(document.getElementById("rechercheAlimentCourses"), { target: { value: "shampo" } });
-  const suggestion = within(document.getElementById("listeAlimentsCourses")).getByText(/Shampoing/);
-  expect(suggestion.querySelector(".icone-famille")).toHaveClass("icone-famille--hygiene");
-  await act(async () => fireEvent.click(suggestion));
+  const ligne = suggestion(/Shampoing/);
+  expect(ligne.querySelector(".icone-famille")).toHaveClass("icone-famille--hygiene");
+  await act(async () => fireEvent.click(ligne));
   expect(requetes).toContainEqual({ chemin: "/courses/ajouter", corps: { idAliment: null, rechercheAliment: null, idArticle: "shampoing" } });
 });
 
@@ -531,6 +551,27 @@ test("mode magasin : un magasin garde ses articles, les autres sont masqués ; l
   await act(async () => fireEvent.click(carte("Lait").querySelector(".btn-acheter-icone")));
   // Un réessai réseau d'un test précédent peut arriver pendant l'attente du logo : on cherche l'achat de ce test.
   expect(requetes).toContainEqual({ chemin: "/courses/acheter", corps: { idCourse: "1", magasin: "Carrefour" } });
+});
+
+test("mode magasin : ce qui a été coché avant de choisir le magasin lui revient, et seulement à lui", async () => {
+  const lignes = [
+    { id: 1, nom: "Lait", rayon: "Laitiers", achete: true, prevu: 8, valeur: 8, enseigne: null, magasins: ["Carrefour"] },
+    { id: 2, nom: "Riz", rayon: "Féculents", achete: false, prevu: 4, valeur: null, magasins: [] },
+  ];
+  const panier = { ...PANIER, lignes };
+  const attribue = { ...PANIER, lignes: [{ ...lignes[0], enseigne: "Leclerc" }, lignes[1]] };
+  ouvrirCourses({
+    "/courses/tournee/commencer": [200, { succes: true, panier }],
+    "/courses/panier": [200, panier],
+    "/courses/tournee/enseigne": [200, { succes: true, panier: attribue }],
+  });
+  await attendrePage();
+  await basculerLeMagasin();
+  expect(await screen.findByRole("img", { name: "8 € au chariot sur 12 € prévus" })).toBeInTheDocument();
+  await choisirMagasin("Leclerc");
+  await logoRentre();
+  await waitFor(() => expect(requetes).toContainEqual({ chemin: "/courses/tournee/enseigne", corps: { enseigne: "Leclerc" } }));
+  expect(await screen.findByRole("img", { name: "8 € au chariot sur 12 € prévus" })).toBeInTheDocument();
 });
 
 test("mode magasin : le panier remplace le titre, ouvre la tournée ; Terminer la ferme et le titre revient", async () => {
@@ -572,6 +613,31 @@ test("hors du magasin, deux touchers sortent les logos sans entrer en mode magas
   expect(document.getElementById("toggleMagasin")).toHaveAccessibleName("Quitter le mode magasin (Carrefour)");
 });
 
+test("magasin choisi : le sac compte ses articles, le total et la fourchette de toute la liste suivent en petit", async () => {
+  localStorage.setItem("magasinCourses", "Leclerc");
+  const courses = [
+    { ...COURSES[0], magasins: ["Carrefour"] },
+    { ...COURSES[1], magasins: ["Leclerc"] },
+    { ...COURSES[2], magasins: [] },
+  ];
+  ouvrirCourses({
+    "/courses/estimation?magasin=Leclerc": [200, { estimation: 9, bas: 7, haut: 11, articles: 2, sansPrix: 0, details: [] }],
+  }, { courses });
+  await attendrePage();
+  expect(document.getElementById("badgeNbCourses")).toHaveTextContent("2");
+  const total = document.querySelector("#badgeCoursesContainer .puce-total");
+  expect(total).toHaveTextContent("/3");
+  expect(total).not.toHaveClass("cache");
+  expect(document.getElementById("badgeCoursesContainer")).toHaveClass("magasin-choisi");
+  const fourchette = await screen.findByRole("button", { name: "7 € – 11 €" });
+  expect(fourchette).toHaveClass("magasin-choisi");
+  expect(document.querySelector(".estimation .puce-total")).toHaveTextContent("/24");
+  fireEvent.click(fourchette);
+  const calcul = screen.getByRole("dialog", { name: "Calcul de l’estimation" });
+  expect(within(calcul).getByText("Leclerc · 2 articles")).toBeInTheDocument();
+  expect(within(calcul).getByText("14 € – 24 €")).toBeInTheDocument();
+});
+
 test("logos sortis : toucher le caddie les range sans changer le mode ni le magasin", async () => {
   ouvrirCourses();
   await attendrePage();
@@ -586,6 +652,17 @@ test("logos sortis : toucher le caddie les range sans changer le mode ni le maga
   await logoRentre();
   expect(screen.queryByRole("group", { name: "Choisir le magasin" })).toBeNull();
   expect(document.body).toHaveClass("mode-magasin");
+});
+
+test("logos sortis : toucher le magasin déjà choisi le retire", async () => {
+  localStorage.setItem("magasinCourses", "Leclerc");
+  ouvrirCourses();
+  await attendrePage();
+  const bouton = document.getElementById("toggleMagasin");
+  expect(bouton).toHaveAccessibleName("Passer en mode magasin (Leclerc)");
+  await choisirMagasin("Leclerc");
+  await logoRentre();
+  expect(bouton).toHaveAccessibleName("Passer en mode magasin");
 });
 
 test("logos sortis : « Tous » remet tous les magasins, Échap range les logos", async () => {
@@ -700,7 +777,7 @@ test("double tap sur + : mode ponctuel, les ajouts partent ponctuels ; double ta
   expect(bouton).toHaveClass("ponctuel");
   expect(document.getElementById("panneauAjoutCourse")).toHaveClass("ouvert");
   fireEvent.change(document.getElementById("rechercheAlimentCourses"), { target: { value: "pomme" } });
-  await act(async () => fireEvent.click(within(document.getElementById("listeAlimentsCourses")).getByText(/Pomme/)));
+  await act(async () => fireEvent.click(suggestion(/Pomme/)));
   expect(requetes).toEqual([{ chemin: "/courses/ajouter", corps: { idAliment: "pomme", rechercheAliment: null, ponctuel: true } }]);
   fireEvent.click(bouton);
   fireEvent.click(bouton);

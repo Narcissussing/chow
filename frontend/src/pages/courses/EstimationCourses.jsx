@@ -59,7 +59,8 @@ function Ligne({ d, rang }) {
 }
 
 // Fourchette des Courses à côté du titre ; un clic ouvre le détail du calcul, article par article.
-export default function EstimationCourses({ estimation }) {
+// magasinChoisi suit le caddie tout de suite : la fourchette passe à l'or en même temps que le sac, les montants suivent.
+export default function EstimationCourses({ estimation, magasinChoisi = !!estimation.enseigne }) {
   const [ouvert, setOuvert] = useState(false);
   const [ferme, fermer] = useFermetureAnimee(useCallback(() => setOuvert(false), []));
   const zone = useRef(null);
@@ -104,19 +105,26 @@ export default function EstimationCourses({ estimation }) {
   const bas = useDefilement(estimation.bas);
   const haut = useDefilement(estimation.haut);
   const details = estimation.details || [];
+  // Magasin choisi : le haut de toute la liste en pastille ; elle garde son chiffre le temps de sortir.
+  const totalVisible = !!(magasinChoisi && estimation.enseigne && estimation.toute?.haut > 0);
+  const dernierTotal = useRef(0);
+  if (totalVisible) dernierTotal.current = estimation.toute.haut;
 
   return (
     <span className="estimation" ref={zone}>
-      <button type="button" className="courses-fourchette" aria-expanded={ouvert} title="Voir le calcul" onClick={() => (ouvert ? fermer() : setOuvert(true))}>
+      <button type="button" className={"courses-fourchette" + (magasinChoisi ? " magasin-choisi" : "")} aria-expanded={ouvert} title={totalVisible ? `Voir le calcul · toute la liste : ${estimation.toute.bas} € – ${estimation.toute.haut} €` : "Voir le calcul"} onClick={() => (ouvert ? fermer() : setOuvert(true))}>
         {bas} € – {haut} €
       </button>
+      <small className={"puce-total" + (totalVisible ? "" : " cache")} aria-hidden={!totalVisible}>
+        /{dernierTotal.current}
+      </small>
       {ouvert && <FondModal onFermer={fermer} zone={bulle} fermant={ferme} />}
       {ouvert && position && createPortal(
         <div ref={bulle} className={"estimation__popup" + (feuille ? " estimation__popup--feuille" : "") + (ferme ? " ferme" : "")} role="dialog" aria-label="Calcul de l’estimation" style={position}>
           {feuille && <span className="estimation__poignee poignee-feuille" aria-hidden="true" />}
           <div className="estimation__entete" data-entete-feuille>
             <div>
-              <span className="estimation__surtitre">Prochaines courses · {estimation.articles} articles</span>
+              <span className="estimation__surtitre">{estimation.enseigne || "Prochaines courses"} · {estimation.articles} articles</span>
               <b className="estimation__total">{euros(estimation.estimation, 0)}</b>
             </div>
             <BoutonFermer onClick={fermer} />
@@ -127,6 +135,12 @@ export default function EstimationCourses({ estimation }) {
             </span>
             <span className="estimation__jauge-bornes"><span>{estimation.bas} €</span><span>{estimation.haut} €</span></span>
           </div>
+          {estimation.toute && estimation.toute.haut > 0 && (
+            <p className="estimation__toute">
+              <span>Toute la liste · {estimation.toute.articles} articles</span>
+              <b>{estimation.toute.bas} € – {estimation.toute.haut} €</b>
+            </p>
+          )}
           <ul className="estimation__liste">
             {details.map((d, i) => <Ligne key={d.nom + i} d={d} rang={i} />)}
           </ul>

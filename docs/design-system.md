@@ -175,6 +175,25 @@ Stock et Calories suivent les identifiants en cours d’ajout. Courses utilise
 un verrou unique. Le verrou est posé avant la requête et libéré après réussite
 ou échec.
 
+### Graphiques
+
+Choisis le 2026-12-19 dans Figma (page « 4 · Graphiques (choix) »), composants dans
+`frontend/src/pages/stats/graphiques.jsx` :
+
+- **Dépenses** : barres, repères 0 / milieu / haut à droite, moyenne en pointillés ;
+  au-dessus de la moyenne en corail, la barre choisie en rouge plein. Sa valeur est
+  dans l'en-tête et dans une bulle ; toucher une barre la choisit.
+- **Inflation** : une seule couleur (rouge si ça monte, vert sinon), aire douce,
+  France en pointillés bleus, chaque ligne nommée à son extrémité.
+- **Par rayon** : anneau fin, total au centre, liste dessous (part et montant en colonnes).
+- **Tuiles KPI** : mini-courbe et point sur la dernière valeur.
+- **Prix d'un aliment** : marches (le prix tient jusqu'au prochain achat), plus bas
+  et plus haut écrits.
+- **Accueil** : 8 barres, semaine en cours en rouge, moyenne en pointillés.
+
+Jamais de montant posé sur un tracé ; les dates de l'axe sont des mois ou des
+extrémités, pour ne jamais se chevaucher. Le survol n'existe qu'à la souris.
+
 ### Panneaux repliables
 
 Les panneaux animés utilisent une grille passant de

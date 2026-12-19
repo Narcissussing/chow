@@ -38,8 +38,13 @@ export default function TiroirMagasins({ enseigne, onChoisir, onFermer }) {
     return () => clearTimeout(minuteurDefile);
   }, []);
 
+  // Toucher le magasin déjà choisi le retire : retour à tous les magasins (le logo « Tous » s'allume).
   function choisir(nom, logo) {
     if (phase.etat !== "ouvert") return;
+    if (nom === enseigne && nom !== "tous") {
+      nom = "tous";
+      logo = zone.current?.querySelector(".tous") ?? logo;
+    }
     amenerEnVue(logo);
     setPhase({ etat: "choisi", choix: nom });
     finir(560, () => {

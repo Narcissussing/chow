@@ -329,19 +329,7 @@ export default function Accueil() {
           {donnees && (
             <div className="accueil-blocs">
               <Link to="/stats" className="accueil-bloc">
-                <span className="accueil-bloc__titre">8 dernières semaines</span>
-                <div className="accueil-semaines">
-                  {donnees.semaines.map((s, i) => (
-                    <span key={s.debut} className="accueil-semaine" title={euros(s.total)}>
-                      <span className="accueil-semaine__montant">{s.total ? euros(s.total) : ""}</span>
-                      <span
-                        className={"accueil-semaine__barre" + (i === donnees.semaines.length - 1 ? " actuelle" : "")}
-                        style={{ height: `${(s.total / Math.max(...donnees.semaines.map((x) => x.total), 1)) * 100}%` }}
-                      />
-                      <span className="accueil-semaine__date">{new Date(s.debut + "T00:00:00").getDate()}</span>
-                    </span>
-                  ))}
-                </div>
+                <SemainesAccueil semaines={donnees.semaines} />
               </Link>
               {donnees.stock_a_verifier > 0 && (
                 <section className="accueil-bloc">
@@ -409,5 +397,39 @@ export default function Accueil() {
         </section>
       </main>
     </Page>
+  );
+}
+
+// 8 dernières semaines : la semaine en cours en rouge, celles au-dessus de la moyenne en corail, moyenne en pointillés.
+// Le montant de la semaine est dans le titre ; aucun chiffre sur les barres.
+function SemainesAccueil({ semaines }) {
+  const max = Math.max(...semaines.map((x) => x.total), 1);
+  const moyenne = semaines.length ? semaines.reduce((t, x) => t + x.total, 0) / semaines.length : 0;
+  const actuelle = semaines.at(-1);
+  const premiere = semaines[0];
+  return (
+    <>
+      <span className="accueil-bloc__titre accueil-semaines__titre">
+        8 dernières semaines
+        {actuelle && <b>{euros(actuelle.total)} cette sem.</b>}
+      </span>
+      <div className="accueil-semaines">
+        {moyenne > 0 && <span className="accueil-semaines__moyenne" style={{ bottom: (moyenne / max) * 100 + "%" }} title={"Moyenne " + euros(moyenne)} />}
+        {semaines.map((x, i) => (
+          <span key={x.debut} className="accueil-semaine" title={euros(x.total)}>
+            <span
+              className={"accueil-semaine__barre" + (i === semaines.length - 1 ? " actuelle" : x.total > moyenne ? " haute" : "")}
+              style={{ height: `${(x.total / max) * 100}%`, animationDelay: i * 40 + "ms" }}
+            />
+          </span>
+        ))}
+      </div>
+      {premiere && (
+        <span className="accueil-semaines__axe" aria-hidden="true">
+          <span>{new Date(premiere.debut + "T00:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</span>
+          <b>cette sem.</b>
+        </span>
+      )}
+    </>
   );
 }

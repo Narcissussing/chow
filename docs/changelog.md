@@ -6,6 +6,14 @@ futur appartient à Jira ; les choix structurants sont indexés dans
 
 ## 2026-12
 
+- Cacahuète ajoutée aux aliments : 74 lignes de tickets (cacahuètes grillées, Benenuts, Tokapi…) lui sont rattachées.
+- Magasin choisi dans les Courses : sac et fourchette passent à l'or et ne comptent que ses articles, le total de
+  toute la liste suit en pastille au coin (« /18 », « /88 ») ; la fourchette du magasin ne compte plus toute la liste ;
+  ce qui a été coché avant de choisir le magasin lui revient.
+- Graphiques refaits (choix Figma) : Dépenses avec échelle et bulle, Inflation aux noms en bout de ligne, anneau fin
+  avec montants, mini-courbes à point, prix en marches, Accueil avec moyenne ; plus aucun montant qui se chevauche.
+- Champ d'ajout des Courses redessiné : pastille sans contour (fini le contour rouge), résultats en lignes avec tuile emoji et
+  texte tapé surligné, coche verte « Dans la liste » ; Entrée et les flèches choisissent le résultat en surbrillance.
 - Tenders comptés en portions (+3, +6, +9) comme le blanc de poulet (+6, +12,
   +18), le chariot compte le prix d'un pack par +3 ou +6 ; « Encore à la maison ? » classe par retard sur le délai de chacun, la
   viande n'est plus cachée par les fruits et légumes.
