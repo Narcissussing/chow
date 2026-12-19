@@ -654,18 +654,7 @@ test("logos sortis : toucher le caddie les range sans changer le mode ni le maga
   expect(document.body).toHaveClass("mode-magasin");
 });
 
-test("logos sortis : toucher le magasin déjà choisi le retire", async () => {
-  localStorage.setItem("magasinCourses", "Leclerc");
-  ouvrirCourses();
-  await attendrePage();
-  const bouton = document.getElementById("toggleMagasin");
-  expect(bouton).toHaveAccessibleName("Passer en mode magasin (Leclerc)");
-  await choisirMagasin("Leclerc");
-  await logoRentre();
-  expect(bouton).toHaveAccessibleName("Passer en mode magasin");
-});
-
-test("logos sortis : « Tous » remet tous les magasins, Échap range les logos", async () => {
+test("logos sortis : Échap range les logos ; retoucher le magasin choisi remet tous les magasins", async () => {
   localStorage.setItem("magasinCourses", "Leclerc");
   ouvrirCourses();
   await attendrePage();
@@ -677,7 +666,7 @@ test("logos sortis : « Tous » remet tous les magasins, Échap range les logos"
   expect(screen.queryByRole("group", { name: "Choisir le magasin" })).toBeNull();
   expect(bouton).toHaveAccessibleName("Passer en mode magasin (Leclerc)");
   await act(pauseToucher);
-  await choisirMagasin("Tous les magasins");
+  await choisirMagasin("Leclerc");
   await logoRentre();
   expect(bouton).toHaveAccessibleName("Passer en mode magasin");
   expect(document.body).not.toHaveClass("mode-magasin");

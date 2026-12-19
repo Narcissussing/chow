@@ -38,14 +38,11 @@ export default function TiroirMagasins({ enseigne, onChoisir, onFermer }) {
     return () => clearTimeout(minuteurDefile);
   }, []);
 
-  // Toucher le magasin déjà choisi le retire : retour à tous les magasins (le logo « Tous » s'allume).
+  // Toucher le magasin déjà choisi le retire : retour à tous les magasins, tous les logos rentrent ensemble.
   function choisir(nom, logo) {
     if (phase.etat !== "ouvert") return;
-    if (nom === enseigne && nom !== "tous") {
-      nom = "tous";
-      logo = zone.current?.querySelector(".tous") ?? logo;
-    }
-    amenerEnVue(logo);
+    if (nom === enseigne) nom = "tous";
+    else amenerEnVue(logo);
     setPhase({ etat: "choisi", choix: nom });
     finir(560, () => {
       onChoisir(nom);
@@ -145,23 +142,17 @@ export default function TiroirMagasins({ enseigne, onChoisir, onFermer }) {
         if (auBout !== defile.auBout) setDefile((d) => ({ ...d, auBout }));
       }}
     >
-      {[{ nom: "tous" }, ...ENSEIGNES].map((e, i) => (
+      {ENSEIGNES.map((e, i) => (
         <button
           key={e.nom}
           type="button"
-          className={"tiroir-magasins__logo" + (e.nom === "tous" ? " tous" : "") + ((phase.choix ?? enseigne) === e.nom ? " actuel" : "") + (phase.choix === e.nom ? " choisi" : "")}
+          className={"tiroir-magasins__logo" + ((phase.choix ?? enseigne) === e.nom ? " actuel" : "") + (phase.choix === e.nom ? " choisi" : "")}
           style={{ "--i": i, "--depart": `${(i + 1) * 34 + 4}px` }}
-          aria-label={e.nom === "tous" ? "Tous les magasins" : e.nom}
+          aria-label={e.nom}
           aria-pressed={enseigne === e.nom}
           onClick={(ev) => choisir(e.nom, ev.currentTarget)}
         >
-          {e.nom === "tous" ? (
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M3 9.5 4.5 4h15L21 9.5M3 9.5h18M3 9.5c0 1.4 1.1 2.5 2.5 2.5S8 10.9 8 9.5c0 1.4 1.1 2.5 2.5 2.5h3c1.4 0 2.5-1.1 2.5-2.5 0 1.4 1.1 2.5 2.5 2.5S21 10.9 21 9.5M5 12v8h14v-8M10 20v-5h4v5" />
-            </svg>
-          ) : (
-            <LogoEnseigne nom={e.nom} taille={20} />
-          )}
+          <LogoEnseigne nom={e.nom} taille={20} />
         </button>
       ))}
     </span>

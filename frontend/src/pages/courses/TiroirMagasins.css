@@ -76,25 +76,16 @@
   object-fit: contain;
 }
 
-.tiroir-magasins__logo.tous {
-  color: var(--text-muted);
-}
-
-.tiroir-magasins__logo.tous svg {
-  width: 18px;
-  height: 18px;
-}
-
-/* Magasin en cours, « Tous » compris : sans liseré, il ressort par contraste. Il grandit un peu et se soulève,
-   les autres s'estompent en gris et reprennent leur couleur au survol. */
-.tiroir-magasins:has(.actuel) .tiroir-magasins__logo:not(.actuel) {
+/* Seul le magasin en cours est en couleur : sans liseré, il grandit un peu et se soulève. Les autres restent en gris,
+   même sans magasin choisi, et reprennent leur couleur au survol. */
+.tiroir-magasins__logo:not(.actuel) {
   opacity: 0.5;
   filter: grayscale(1);
   transition: opacity 0.2s ease, filter 0.2s ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .tiroir-magasins:has(.actuel) .tiroir-magasins__logo:not(.actuel):hover {
+  .tiroir-magasins__logo:not(.actuel):hover {
     opacity: 1;
     filter: none;
   }
