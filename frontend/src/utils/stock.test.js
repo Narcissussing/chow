@@ -8,10 +8,18 @@ test("fruits et légumes hors congélateur : à vérifier après 4 jours", () =>
   expect(estAVerifier(aliment({ jours_depuis: 4 }))).toBe(true);
 });
 
-test("légumes au congélateur et autres aliments : après 3 semaines", () => {
-  expect(joursAvantVerification(aliment({ emplacement: "fz" }))).toBe(21);
-  expect(joursAvantVerification(aliment({ categorie: "Sauces", emplacement: "st" }))).toBe(21);
-  expect(estAVerifier(aliment({ categorie: "Sauces", jours_depuis: 10 }))).toBe(false);
+test("légumes au congélateur et autres aliments : après une semaine", () => {
+  expect(joursAvantVerification(aliment({ emplacement: "fz" }))).toBe(7);
+  expect(joursAvantVerification(aliment({ categorie: "Sauces", emplacement: "st" }))).toBe(7);
+  expect(estAVerifier(aliment({ categorie: "Sauces", jours_depuis: 6 }))).toBe(false);
+  expect(estAVerifier(aliment({ categorie: "Sauces", jours_depuis: 7 }))).toBe(true);
+});
+
+test("œufs, Actimel et yaourt nature : après 4 jours, comme les fruits et légumes", () => {
+  expect(joursAvantVerification(aliment({ categorie: "Oeufs", food_id: "oeuf-moyen" }))).toBe(4);
+  expect(joursAvantVerification(aliment({ categorie: "Laitiers", food_id: "actimel" }))).toBe(4);
+  expect(joursAvantVerification(aliment({ categorie: "Laitiers", food_id: "yaourt" }))).toBe(4);
+  expect(joursAvantVerification(aliment({ categorie: "Laitiers", food_id: "mozzarella" }))).toBe(7);
 });
 
 test("reste ponctuel : à vérifier après 4 jours, quelle que soit sa catégorie", () => {

@@ -240,7 +240,7 @@ test("filtre Bas et compteur : ambre et nombre filtré dès qu'un filtre est act
   expect(badge).not.toHaveClass("badge-compteur--filtre");
 });
 
-test("filtre À vérifier : seulement ce qui reste à la maison sans mise à jour depuis 3 semaines", async () => {
+test("filtre À vérifier : seulement ce qui reste à la maison sans mise à jour depuis une semaine", async () => {
   ouvrirStock({
     "/stock": [200, { stock: [
       { ...STOCK[0], jours_depuis: 30 },

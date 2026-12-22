@@ -31,12 +31,14 @@ export function estResteDePonctuel(item) {
   return Boolean(item.ponctuel) && !estVide(item.quantite, item.tracking_type);
 }
 
-// Encore présent mais pas mis à jour depuis 3 semaines : la quantité affichée n'est peut-être plus vraie.
-// Fruits et légumes hors congélateur et restes ponctuels : redemandés après 4 jours, le reste après 3 semaines
-// (même règle que JOURS_AVANT_VERIFICATION côté serveur).
+// Encore présent mais pas mis à jour depuis une semaine : la quantité affichée n'est peut-être plus vraie.
+// Ce qui part vite (fruits et légumes hors congélateur, œufs, Actimel, yaourt nature) et les restes ponctuels :
+// redemandés après 4 jours, le reste après une semaine (même règle que JOURS_AVANT_VERIFICATION côté serveur).
+const ALIMENTS_VITE_FINIS = ["actimel", "yaourt"];
 export function joursAvantVerification(item) {
   const frais = (item.categorie === "Fruits" || item.categorie === "Légumes") && item.emplacement !== "fz";
-  return frais || item.ponctuel ? 4 : 21;
+  const viteFini = item.categorie === "Oeufs" || ALIMENTS_VITE_FINIS.includes(item.food_id);
+  return frais || viteFini || item.ponctuel ? 4 : 7;
 }
 
 export function estAVerifier(item) {

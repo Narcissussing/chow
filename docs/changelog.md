@@ -6,6 +6,8 @@ futur appartient à Jira ; les choix structurants sont indexés dans
 
 ## 2026-12
 
+- « Encore à la maison ? » redemande chaque semaine (au lieu de 3), et après 4 jours pour les fruits et légumes, œufs,
+  Actimel et yaourt nature.
 - Cacahuète ajoutée aux aliments : 74 lignes de tickets (cacahuètes grillées, Benenuts, Tokapi…) lui sont rattachées.
 - Magasin choisi dans les Courses : sac et fourchette passent à l'or et ne comptent que ses articles, le total de
   toute la liste suit en pastille au coin (« /18 », « /88 ») ; la fourchette du magasin ne compte plus toute la liste ;

@@ -1026,9 +1026,13 @@ app.get("/api/stats/produit/:idAliment", lectureApi(async (req) => {
 
 // Un aliment encore présent : niveau autre que « vide », ou nombre supérieur à 0.
 const STOCK_NON_VIDE = "quantite IS NOT NULL AND quantite NOT IN ('vide', '0')";
-// Jours sans mise à jour avant de redemander si l'aliment est encore là : 4 pour les fruits et légumes hors congélateur
-// et les restes ponctuels (CHOW-137), 21 pour le reste. Même règle que estAVerifier côté interface.
-const JOURS_AVANT_VERIFICATION = `(CASE WHEN (aliments.categorie IN ('Fruits', 'Légumes') AND aliments.emplacement <> 'fz') OR stock.ponctuel THEN 4 ELSE 21 END)`;
+// Jours sans mise à jour avant de redemander si l'aliment est encore là : 4 pour ce qui part vite (fruits et légumes hors
+// congélateur, œufs, Actimel, yaourt nature) et les restes ponctuels (CHOW-137), une semaine pour le reste
+// (demandé le 2026-12-22). Même règle que joursAvantVerification côté interface.
+const ALIMENTS_VITE_FINIS = ["actimel", "yaourt"];
+const JOURS_AVANT_VERIFICATION = `(CASE WHEN (aliments.categorie IN ('Fruits', 'Légumes') AND aliments.emplacement <> 'fz')
+    OR aliments.categorie = 'Oeufs' OR aliments.id IN (${ALIMENTS_VITE_FINIS.map((id) => `'${id}'`).join(", ")}) OR stock.ponctuel
+    THEN 4 ELSE 7 END)`;
 app.get("/api/accueil", lectureApi(async () => {
     const resume = await db.query(
         `SELECT (SELECT count(*)::int FROM chow.stock WHERE ${STOCK_NON_VIDE}) AS stock,
@@ -1052,7 +1056,7 @@ app.get("/api/accueil", lectureApi(async () => {
                 EXISTS (SELECT 1 FROM chow.courses WHERE courses.food_id = stock.food_id AND NOT courses.achete) AS deja_en_courses
          FROM chow.stock JOIN chow.aliments ON aliments.id = stock.food_id
          WHERE ${STOCK_NON_VIDE.replaceAll("quantite", "stock.quantite")} AND stock.date_maj <= CURRENT_DATE - ${JOURS_AVANT_VERIFICATION}
-         -- Le plus en retard sur son propre délai d'abord, pour que les frais (4 jours) ne cachent pas la viande (21 jours) ; l'id garde un ordre stable.
+         -- Le plus en retard sur son propre délai d'abord, pour que les frais (4 jours) ne cachent pas la viande (7 jours) ; l'id garde un ordre stable.
          ORDER BY (CURRENT_DATE - stock.date_maj)::numeric / ${JOURS_AVANT_VERIFICATION} DESC, stock.id LIMIT 5`
     );
     return { ...resume.rows[0], semaines: semaines.rows, aVerifier: aVerifier.rows, estimation: await estimerCourses() };
