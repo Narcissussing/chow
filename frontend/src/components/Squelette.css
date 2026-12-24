@@ -1,0 +1,480 @@
+/* Squelettes de chargement. Mesures prises sur les vraies pages (390 et 1280 px) : même cadre, mêmes hauteurs. */
+.squelette {
+  --sq-base: #e8dfd3;
+  --sq-carte: #efe8de;
+  --sq-reflet: #f8f3ec;
+  padding-bottom: 60px;
+  /* Un chargement rapide ne montre rien : le squelette n'apparaît qu'après 120 ms. */
+  animation: sqApparait 0.2s ease 0.12s both;
+}
+
+@keyframes sqApparait {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Toutes les barres scintillent ensemble : le reflet est calé sur la fenêtre, pas sur chaque barre. */
+.sq {
+  display: block;
+  flex: none;
+  border-radius: 6px;
+  background: linear-gradient(100deg, var(--sq-base) 40%, var(--sq-reflet) 50%, var(--sq-base) 60%) 0 0 / 200vw 100% fixed;
+  animation: sqReflet 1.4s linear infinite;
+}
+
+.sq-carte .sq {
+  background-image: linear-gradient(100deg, var(--sq-carte) 40%, var(--sq-reflet) 50%, var(--sq-carte) 60%);
+}
+
+@keyframes sqReflet {
+  from {
+    background-position: 100vw 0;
+  }
+  to {
+    background-position: -100vw 0;
+  }
+}
+
+.sq-carte {
+  box-sizing: border-box;
+  border: 1px solid #ede6dc;
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.sq-ligne {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sq-ligne > .sq-ligne {
+  justify-content: flex-start;
+}
+
+.sq-pile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sq-etire {
+  flex: 1;
+  min-width: 0;
+}
+
+.sq-colonne {
+  flex: 1;
+  min-width: 0;
+}
+
+.sq-droite {
+  margin-left: auto;
+}
+
+/* Cadre commun : 1200 px centrés, 40 px de marge sur ordinateur. */
+.sq-cadre,
+.sq-titre,
+.sq-accueil__kpis,
+.sq-accueil__blocs,
+.sq-stats {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 40px;
+}
+
+.sq-titre {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  margin-top: 40px;
+}
+
+.squelette--courses .sq-titre,
+.squelette--stock .sq-titre {
+  margin-top: 31px;
+}
+
+.sq-barres {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  gap: 10px;
+  min-height: 0;
+}
+
+/* Accueil */
+.sq-accueil__kpis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 78px;
+}
+
+.sq-accueil__kpi {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 135px;
+  padding: 0 20px;
+}
+
+.sq-accueil__blocs {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 18px;
+  margin-top: 16px;
+}
+
+.sq-accueil__semaines,
+.sq-accueil__verifier {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 374px;
+  padding: 22px;
+}
+
+.sq-accueil__rang {
+  gap: 8px;
+}
+
+/* Courses */
+.sq-bande {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 73px;
+  margin-top: 35px;
+  background: var(--surface);
+  border-block: 1px solid #ede6dc;
+}
+
+.sq-puces {
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 34px;
+  margin: 10px 0 14px;
+  overflow: hidden;
+}
+
+.sq-courses__article {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 54px;
+  margin-bottom: 8px;
+  padding: 0 18px;
+}
+
+/* Stock */
+.sq-bande--stock {
+  margin-top: 5px;
+}
+
+.sq-bande--stock .sq-puces {
+  margin: 0;
+  justify-content: center;
+}
+
+.sq-champ {
+  margin-top: 30px;
+}
+
+.sq-stock__outils {
+  min-height: 40px;
+  margin: 14px 0;
+}
+
+.sq-stock__aliment {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 95px;
+  margin-bottom: 12px;
+  padding-right: 24px;
+  overflow: hidden;
+}
+
+.sq-stock__photo {
+  width: 95px;
+  height: 100%;
+  border-radius: 0;
+}
+
+/* Stats : 1200 px pleine largeur, sans marge sur ordinateur. */
+.sq-stats {
+  padding-inline: 0;
+}
+
+@media (max-width: 1279px) {
+  .sq-stats {
+    padding-inline: 40px;
+  }
+}
+
+.sq-stats__entete {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 51px;
+  margin-top: 32px;
+}
+
+.sq-stats__filtres {
+  gap: 6px;
+  min-height: 40px;
+}
+
+.sq-stats__ticket {
+  margin-left: auto;
+}
+
+.sq-stats__kpis {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.sq-stats__kpi {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 133px;
+  padding: 0 22px;
+}
+
+.sq-stats__grille {
+  display: grid;
+  grid-template-columns: minmax(0, 844fr) minmax(0, 340fr);
+  gap: 16px;
+  margin-top: 17px;
+}
+
+.sq-stats__prix {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 362px;
+  padding: 20px 22px;
+}
+
+.sq-stats__colonne {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.sq-stats__courses {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 90px;
+  padding: 0 20px;
+}
+
+.sq-stats__rayon {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+}
+
+.sq-stats__rayon > .sq {
+  align-self: flex-start;
+}
+
+.sq-anneau {
+  width: 140px;
+  height: 140px;
+  border: 10px solid var(--sq-carte);
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.sq-stats__depenses {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 392px;
+  margin-top: 16px;
+  padding: 22px 22px 40px;
+}
+
+.sq-stats__depenses .sq-barres {
+  gap: 4%;
+  padding: 20px 4% 0;
+}
+
+.sq-simple {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 30px;
+}
+
+/* Téléphone */
+@media (max-width: 860px) {
+  .sq-cadre,
+  .sq-titre,
+  .sq-accueil__kpis,
+  .sq-accueil__blocs,
+  .sq-stats {
+    padding-inline: 16px;
+  }
+
+  .squelette--courses .sq-cadre,
+  .squelette--courses .sq-titre,
+  .squelette--stock .sq-cadre,
+  .squelette--stock .sq-titre {
+    padding-inline: 20px;
+  }
+
+  .sq-titre {
+    min-height: 35px;
+    margin-top: 24px;
+  }
+
+  .squelette--courses .sq-titre,
+  .squelette--stock .sq-titre {
+    margin-top: 15px;
+  }
+
+  .sq-accueil__kpis {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 35px;
+  }
+
+  .sq-accueil__kpi {
+    height: 79px;
+    padding: 0 16px;
+  }
+
+  .sq-accueil__kpi:first-child {
+    height: 113px;
+  }
+
+  .sq-accueil__blocs {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .sq-accueil__semaines {
+    height: 239px;
+    padding: 18px 16px;
+  }
+
+  .sq-accueil__verifier {
+    height: 366px;
+    padding: 18px 16px;
+  }
+
+  .sq-bande {
+    height: 55px;
+    margin-top: 25px;
+  }
+
+  .sq-bande--stock {
+    height: 53px;
+    margin-top: 5px;
+  }
+
+  .sq-bande--stock .sq-puces {
+    justify-content: flex-start;
+  }
+
+  .sq-champ {
+    margin-top: 20px;
+  }
+
+  .sq-stock__outils {
+    margin: 14px 0;
+  }
+
+  .sq-stock__photo {
+    width: 86px;
+  }
+
+  .sq-stats__entete {
+    flex-wrap: wrap;
+    row-gap: 26px;
+    min-height: 44px;
+    margin-top: 20px;
+  }
+
+  .sq-stats__filtres {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .sq-stats__kpis {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 11px;
+  }
+
+  .sq-stats__kpi--large {
+    grid-column: 1 / -1;
+    height: 137px;
+  }
+
+  .sq-stats__kpi {
+    height: 113px;
+    padding: 0 16px;
+  }
+
+  .sq-stats__grille {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-top: 12px;
+  }
+
+  .sq-stats__colonne {
+    order: -1;
+    gap: 16px;
+  }
+
+  .sq-stats__rayon {
+    height: 328px;
+  }
+
+  .sq-stats__prix {
+    height: 206px;
+  }
+
+  .sq-stats__depenses {
+    height: 374px;
+    margin-top: 12px;
+  }
+
+  /* Sur téléphone, « Les prix » n'a pas de champ dans son titre : il passe dessous. */
+  .sq-stats__recherche {
+    display: none;
+  }
+}
+
+/* La page arrive en fondu à la place du squelette. */
+body.page-arrive main {
+  animation: pageArrive 0.25s ease both;
+}
+
+@keyframes pageArrive {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sq {
+    animation: none;
+  }
+}

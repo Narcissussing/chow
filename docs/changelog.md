@@ -6,6 +6,8 @@ futur appartient à Jira ; les choix structurants sont indexés dans
 
 ## 2026-12
 
+- Chargement en squelettes : formes grises de chaque page (Accueil, Courses, Stock, Stats) aux mêmes tailles, qui
+  scintillent ; la page arrive en fondu sans bouger. La marmite de chargement est retirée.
 - « Encore à la maison ? » redemande chaque semaine (au lieu de 3), et après 4 jours pour les fruits et légumes, œufs,
   Actimel et yaourt nature.
 - Cacahuète ajoutée aux aliments : 74 lignes de tickets (cacahuètes grillées, Benenuts, Tokapi…) lui sont rattachées.

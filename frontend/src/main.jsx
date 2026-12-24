@@ -25,7 +25,6 @@ import "./pages/calories/recettes/IngredientLigne.css";
 import "./pages/calories/CaloriesPage.css";
 import "./components/CustomSelect.css";
 import "./pages/courses/PhotoApercu.css";
-import "./components/Chargement.css";
 import "./components/Triable.css";
 import "./pages/courses/BoutonMagasin.css";
 import "./pages/calories/reglex/AdapterRecette.css";

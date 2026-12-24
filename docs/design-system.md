@@ -210,3 +210,11 @@ et les éléments sticky.
 
 Une classe `.vue-liste` modifie uniquement la présentation CSS. Les choix
 indépendants sont conservés dans `localStorage`, sans rendu HTML dupliqué.
+
+### Chargement
+
+Chaque page charge en squelette (`components/Squelette.jsx`) : les formes grises de la vraie page, mesurées à 390 et
+1280 px, aux mêmes positions. Les barres scintillent ensemble (reflet calé sur la fenêtre, 1,4 s) ; le squelette
+n'apparaît qu'après 120 ms, et la page arrive en fondu de 250 ms. L'en-tête reste réel. Une nouvelle page reçoit sa
+forme dans `PAGES`, sinon elle prend la forme simple (titre et deux cartes).
+
