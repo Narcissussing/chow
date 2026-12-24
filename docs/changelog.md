@@ -6,7 +6,7 @@ futur appartient à Jira ; les choix structurants sont indexés dans
 
 ## 2026-12
 
-- Nouvel aliment Foie gras (bocal, 28 € en attendant un ticket).
+- Nouvel aliment Foie gras (bocal suivi en cl, 28 € en attendant un ticket).
 - Nouvel aliment Toast (petits toasts, boîte, 2 € en attendant un ticket), pour le foie gras.
 - Chargement en squelettes : formes grises de chaque page (Accueil, Courses, Stock, Stats) aux mêmes tailles, qui
   scintillent ; la page arrive en fondu sans bouger. La marmite de chargement est retirée.
