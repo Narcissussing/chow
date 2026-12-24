@@ -867,3 +867,54 @@ body.mode-magasin .course-item__shop-slot {
 #btnToggleAjoutCourse {
   touch-action: manipulation;
 }
+
+/* Articles et titres montrés ou cachés par un filtre (magasin, catégorie, ponctuel) : entrée en décalé, sortie plus rapide. */
+.course-item.filtre-entree,
+.course-categorie-entete.filtre-entree {
+  animation: filtreEntree 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--rang, 0) * 35ms) both;
+}
+
+.course-item.filtre-sortie,
+.course-categorie-entete.filtre-sortie {
+  animation: filtreSortie 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+@keyframes filtreEntree {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes filtreSortie {
+  from {
+    opacity: 1;
+    max-height: 200px;
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    border-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .course-item.filtre-entree,
+  .course-categorie-entete.filtre-entree,
+  .course-item.filtre-sortie,
+  .course-categorie-entete.filtre-sortie {
+    animation-duration: 0.15s;
+    animation-delay: 0s;
+  }
+}

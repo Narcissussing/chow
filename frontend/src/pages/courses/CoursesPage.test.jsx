@@ -2,6 +2,9 @@ import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { abonnerToast } from "../../toast.js";
 import { rendreApp, simulerApi } from "../../testUtils.jsx";
 
+// Carte cachée par un filtre, ou en train de sortir (jsdom ne joue pas la fin d'animation).
+const estMasquee = (el) => el.classList.contains("hidden") || el.classList.contains("filtre-sortie");
+
 const COURSES = [
   { id: 1, food_id: "lait", nom: "Lait", emoji: "🥛", categorie: "Laitiers", tracking_type: "cl", quantite_stock: "vide", commentaire: null, photos: [] },
   { id: 2, food_id: "riz", nom: "Riz", emoji: "🍚", categorie: "Féculents", tracking_type: "pack", quantite_stock: "1", commentaire: "Basmati", photos: [] },
@@ -257,20 +260,20 @@ test("mode magasin : classe sur body, mémorisé, puces de rayon, remise à zér
   expect(within(puces).getByText("Tous")).toHaveClass("active");
 
   fireEvent.click(within(puces).getByText("Laitiers"));
-  expect(carte("Riz")).toHaveClass("hidden");
-  expect(carte("Lait")).not.toHaveClass("hidden");
+  expect(estMasquee(carte("Riz"))).toBe(true);
+  expect(estMasquee(carte("Lait"))).toBe(false);
   fireEvent.click(within(puces).getByText("Féculents"));
-  expect(carte("Riz")).not.toHaveClass("hidden");
+  expect(estMasquee(carte("Riz"))).toBe(false);
   fireEvent.click(within(puces).getByText("Tous"));
-  expect([...document.querySelectorAll(".course-item.hidden")]).toHaveLength(0);
+  expect([...document.querySelectorAll(".course-item.hidden, .course-item.filtre-sortie")]).toHaveLength(0);
   fireEvent.click(within(puces).getByText("Tous"));
-  expect([...document.querySelectorAll(".course-item.hidden")]).toHaveLength(3);
+  expect([...document.querySelectorAll(".course-item.hidden, .course-item.filtre-sortie")]).toHaveLength(3);
 
   await pauseToucher();
   fireEvent.click(document.getElementById("toggleMagasin"));
   await act(pauseToucher);
   expect(document.body).not.toHaveClass("mode-magasin");
-  expect([...document.querySelectorAll(".course-item.hidden")]).toHaveLength(0);
+  expect([...document.querySelectorAll(".course-item.hidden, .course-item.filtre-sortie")]).toHaveLength(0);
   await pauseToucher();
   fireEvent.click(document.getElementById("toggleMagasin"));
   unmount();
@@ -543,10 +546,10 @@ test("mode magasin : un magasin garde ses articles, les autres sont masqués ; l
   expect(document.body).toHaveClass("mode-magasin");
   expect(document.getElementById("toggleMagasin")).toHaveAccessibleName("Quitter le mode magasin (Carrefour)");
   // Un article de plusieurs magasins reste visible dans chacun.
-  expect(carte("Lait")).not.toHaveClass("hidden");
-  expect(carte("Riz")).toHaveClass("hidden");
+  expect(estMasquee(carte("Lait"))).toBe(false);
+  expect(estMasquee(carte("Riz"))).toBe(true);
   // Sans magasin connu, l'article reste visible partout.
-  expect(carte("Puck")).not.toHaveClass("hidden");
+  expect(estMasquee(carte("Puck"))).toBe(false);
   fireEvent.click(carte("Lait").querySelector(".course-nom"));
   await act(async () => fireEvent.click(carte("Lait").querySelector(".btn-acheter-icone")));
   // Un réessai réseau d'un test précédent peut arriver pendant l'attente du logo : on cherche l'achat de ce test.
@@ -604,9 +607,9 @@ test("hors du magasin, deux touchers sortent les logos sans entrer en mode magas
   await logoRentre();
   expect(document.body).not.toHaveClass("mode-magasin");
   expect(document.getElementById("toggleMagasin")).toHaveAccessibleName("Passer en mode magasin (Carrefour)");
-  expect(carte("Lait")).not.toHaveClass("hidden");
-  expect(carte("Riz")).toHaveClass("hidden");
-  expect(carte("Puck")).not.toHaveClass("hidden");
+  expect(estMasquee(carte("Lait"))).toBe(false);
+  expect(estMasquee(carte("Riz"))).toBe(true);
+  expect(estMasquee(carte("Puck"))).toBe(false);
   // Entrer en mode magasin garde le magasin choisi.
   await basculerLeMagasin();
   expect(document.body).toHaveClass("mode-magasin");
@@ -682,7 +685,7 @@ test("mode magasin : un toucher = tous les magasins ; le magasin choisi se combi
   await attendrePage();
   fireEvent.click(document.getElementById("toggleMagasin"));
   expect(document.querySelector(".btn-magasin__logo")).toBeNull();
-  expect([...document.querySelectorAll(".course-item.hidden")]).toHaveLength(0);
+  expect([...document.querySelectorAll(".course-item.hidden, .course-item.filtre-sortie")]).toHaveLength(0);
   await new Promise((r) => setTimeout(r, 350));
   await choisirMagasin("Carrefour");
   expect(document.getElementById("courseFiltresMagasin")).toBeTruthy();
@@ -691,9 +694,9 @@ test("mode magasin : un toucher = tous les magasins ; le magasin choisi se combi
   expect(document.querySelector(".btn-magasin__logo")).not.toBeNull();
   expect(screen.queryByRole("group", { name: "Choisir le magasin" })).toBeNull();
   fireEvent.click(within(document.getElementById("courseFiltresMagasin")).getByText("Laitiers"));
-  expect(carte("Lait")).not.toHaveClass("hidden");
-  expect(carte("Riz")).toHaveClass("hidden");
-  expect(carte("Puck")).toHaveClass("hidden");
+  expect(estMasquee(carte("Lait"))).toBe(false);
+  expect(estMasquee(carte("Riz"))).toBe(true);
+  expect(estMasquee(carte("Puck"))).toBe(true);
 });
 
 test("tri par catégorie : un rayon filtré n'affiche plus son titre", async () => {
@@ -702,7 +705,7 @@ test("tri par catégorie : un rayon filtré n'affiche plus son titre", async () 
   choisirTri("Catégorie");
   fireEvent.click(document.getElementById("toggleMagasin"));
   fireEvent.click(within(document.getElementById("courseFiltresMagasin")).getByText("Laitiers"));
-  const titres = [...document.querySelectorAll(".course-categorie-entete")].filter((t) => !t.classList.contains("hidden")).map((t) => t.textContent);
+  const titres = [...document.querySelectorAll(".course-categorie-entete")].filter((t) => !estMasquee(t)).map((t) => t.textContent);
   expect(titres).toEqual(["Laitiers"]);
 });
 
@@ -733,7 +736,7 @@ test("mode magasin : la liste est relue toutes les 15 s ; un nouvel article d'un
   expect(window.scrollTo).toHaveBeenCalled();
   expect(document.querySelector(".btn-magasin.scintille")).not.toBeNull();
   expect(document.querySelector(".btn-magasin__logo")).not.toBeNull();
-  expect(carte("Pain")).toHaveClass("hidden");
+  expect(estMasquee(carte("Pain"))).toBe(true);
 });
 
 test("ajout d'un article caché par le magasin choisi : la page remonte et le caddie scintille", async () => {

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useMinuteurs } from "../../hooks/useMinuteurs.js";
+import { useApparition } from "../../hooks/useApparition.js";
 import { relancerClasse } from "../../utils/animation.js";
 import { classeNiveauCL } from "../../utils/stock.js";
 import "./CourseItem.css";
@@ -35,8 +36,9 @@ function ChipPonctuel({ actif }) {
   return <span className={"chip-ponctuel" + (actif ? "" : " sortie")} title="Ponctuel" aria-label="Ponctuel" role="img" />;
 }
 
-export default function CourseItem({ item, visible, arme, effets, nbPhotos = 0, onEnvoyer, onPhoto, onNote, onPonctuel, refPanier, refPhoto, refCarte, onFinEntree }) {
+export default function CourseItem({ item, visible, rang = 0, arme, effets, nbPhotos = 0, onEnvoyer, onPhoto, onNote, onPonctuel, refPanier, refPhoto, refCarte, onFinEntree }) {
   const planifier = useMinuteurs();
+  const [apparition, finApparition] = useApparition(visible);
   const champNote = useRef(null);
   const panierQuantite = useRef(null);
   const envoiEnCours = useRef(new Set());
@@ -120,7 +122,7 @@ export default function CourseItem({ item, visible, arme, effets, nbPhotos = 0, 
   );
 
   const classes = ["course-item", "carte-article"];
-  if (!visible) classes.push("hidden");
+  if (apparition) classes.push(apparition);
   if (arme) classes.push("arme", "carte-active");
   if (effets.entree) classes.push("entree");
   if (effets.miseEnAvant) classes.push("mise-en-avant");
@@ -132,7 +134,9 @@ export default function CourseItem({ item, visible, arme, effets, nbPhotos = 0, 
       ref={refCarte}
       className={classes.join(" ")}
       data-id={item.id}
+      style={{ "--rang": Math.min(rang, 8) }}
       onAnimationEnd={(e) => {
+        finApparition(e);
         if (e.target === e.currentTarget && effets.entree) onFinEntree();
       }}
     >

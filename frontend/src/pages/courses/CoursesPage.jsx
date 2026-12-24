@@ -9,6 +9,7 @@ import { useMinuteurs } from "../../hooks/useMinuteurs.js";
 import { usePageData } from "../../hooks/usePageData.js";
 import { afficherToast } from "../../toast.js";
 import { rangerAuStock, relancerClasse } from "../../utils/animation.js";
+import { useApparition } from "../../hooks/useApparition.js";
 import BoutonMagasin from "./BoutonMagasin.jsx";
 import TiroirMagasins from "./TiroirMagasins.jsx";
 import CourseItem, { jouerPopPanier } from "./CourseItem.jsx";
@@ -744,15 +745,16 @@ function Courses({ donnees }) {
 
   const enfantsListe = [];
   let derniereCategorie = null;
+  let rangVisible = 0;
   items.forEach((item) => {
     if (cle === "categorie" && categorieDe(item) !== derniereCategorie) {
       derniereCategorie = categorieDe(item);
       // Titre masqué quand le filtre cache tous les articles de sa catégorie.
       const categorieVisible = items.some((i) => categorieDe(i) === derniereCategorie && estVisible(i));
       enfantsListe.push(
-        <p key={"entete-" + derniereCategorie} className={"course-categorie-entete" + (categorieVisible ? "" : " hidden")}>
+        <EnteteCategorie key={"entete-" + derniereCategorie} visible={categorieVisible} rang={rangVisible}>
           {libelleCategorie(derniereCategorie)}
-        </p>
+        </EnteteCategorie>
       );
     }
     enfantsListe.push(
@@ -760,6 +762,7 @@ function Courses({ donnees }) {
         key={item.id}
         item={item}
         visible={estVisible(item)}
+        rang={estVisible(item) ? rangVisible++ : 0}
         arme={String(item.id) === armeId}
         effets={item.effets}
         nbPhotos={item.photos.length}
@@ -937,5 +940,15 @@ export default function CoursesPage() {
     <Page titre="Courses" etat={etat}>
       {donnees && <Courses donnees={donnees} />}
     </Page>
+  );
+}
+
+// Titre de catégorie : entre et sort avec ses articles quand un filtre change.
+function EnteteCategorie({ visible, rang, children }) {
+  const [apparition, finApparition] = useApparition(visible);
+  return (
+    <p className={"course-categorie-entete " + apparition} style={{ "--rang": Math.min(rang, 8) }} onAnimationEnd={finApparition}>
+      {children}
+    </p>
   );
 }

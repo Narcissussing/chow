@@ -8,6 +8,8 @@ futur appartient à Jira ; les choix structurants sont indexés dans
 
 - Nouvel aliment Foie gras (bocal suivi en cl, 28 € en attendant un ticket).
 - Nouvel aliment Toast (petits toasts, boîte, 2 € en attendant un ticket), pour le foie gras.
+- Courses : en changeant ou en retirant de magasin, les articles cachés sortent en fondu et ceux qui reviennent entrent
+  en décalé, titres de rayon compris.
 - Chargement en squelettes : formes grises de chaque page (Accueil, Courses, Stock, Stats) aux mêmes tailles, qui
   scintillent ; la page arrive en fondu sans bouger. La marmite de chargement est retirée.
 - « Encore à la maison ? » redemande chaque semaine (au lieu de 3), et après 4 jours pour les fruits et légumes, œufs,
